@@ -100,6 +100,47 @@ html, body { margin:0; padding:0; background: #000; overflow: hidden; }
 
 #searchInput { display: none !important; }
 
+/* Tabelul cu posturile amplasamentului (ca table.list de pe maps.fmdx.org) */
+#sb-details { padding: 0 4px; }
+table.list { text-align: left; margin: 5px 0; background: rgba(20, 21, 23, 0.75); border-collapse: collapse; width: 100%; }
+table.list thead { text-align: center; font-weight: bold; font-size: 14px; }
+table.list thead th { padding: 2px 3px; }
+table.list tbody { font-size: 12px; }
+table.list tbody tr { background: #263320; }
+table.list tbody tr:hover { background: #3a3d42; }
+table.list td, table.list th { border: 1px solid #555; padding: 2px 4px; }
+table.list tr td:first-child, table.list tr th:first-child { border-left: 0; }
+table.list tr td:last-child, table.list tr th:last-child { border-right: 0; }
+table.list .location { background: #4a3f12 !important; text-align: center; font-size: 1.1em; font-weight: normal; position: relative; padding: 3px 22px; }
+table.list .location label { cursor: pointer; }
+.close-details { position: absolute; right: 6px; top: 2px; cursor: pointer; font-weight: bold; color: #ccc; }
+.close-details:hover { color: #fff; }
+table.list .erp { text-align: right; font-family: monospace; white-space: nowrap; }
+table.list .pi { text-align: center; font-family: monospace; }
+table.list .pol { color: #aaa; }
+table.list .inactive { text-decoration: line-through; }
+table.list .st-notes { color: #bbb; font-size: 11px; }
+#sidebar table.list a { color: #8ec5ff; }
+table.list .rds-cell { text-align: center; padding: 1px 3px; }
+.rds-btn {
+    font: bold 10px 'Courier New', monospace; color: #00ff00; background: #0b0f0b;
+    border: 1px solid #1f6f1f; border-radius: 3px; padding: 1px 4px; cursor: pointer;
+    text-shadow: 0 0 4px rgba(0,255,0,.7);
+}
+.rds-btn:hover { border-color: #00ff00; }
+.rds-btn.off { color: #666; border-color: #444; text-shadow: none; }
+table.list tr.rds-row, table.list tr.rds-row:hover { background: #1a1b1e; }
+table.list tr.rds-row td { text-align: center; padding: 5px 4px; }
+.no-rds { color: #888; font-family: 'Courier New', monospace; }
+.row-actions { display: flex; gap: 6px; justify-content: center; margin-top: 5px; flex-wrap: wrap; }
+.mini-btn { font: bold 11px Arial, sans-serif; padding: 4px 8px; border-radius: 3px; cursor: pointer; border: 1px solid #555; background: #333; color: #ddd; }
+.mini-btn.cov { color: #00ff00; border-color: #00ff00; }
+.mini-btn.cov.active-cov { background: #ff4444; color: #fff; border-color: #ff4444; }
+.mini-btn.log { background: #28a745; border-color: #28a745; color: #fff; }
+.mini-btn.los { background: #17a2b8; border-color: #17a2b8; color: #fff; }
+.mini-btn:disabled { background: #444; color: #888; cursor: not-allowed; }
+.txradius { font-size: smaller; text-align: center; margin: 4px 0 2px; }
+
 .rds-box {
     display: inline-block; background: #111; color: #00ff00 !important;
     font-family: 'Courier New', monospace; padding: 2px 6px;
@@ -244,6 +285,7 @@ hr { border: 0; border-top: 1px solid #555; margin: 10px 0; }
 
         <div id="sb-content">
             <hr />
+            <div id="sb-details" style="display:none"></div>
             <div id="sb-help">
                 <b>Setup your location</b><br />
                 Click on the map with a right mouse button to set your location, drag and drop the marker to change it, or type coordinates / QTH locator above. Right-click the receiver to remove it.<br />
@@ -440,7 +482,7 @@ var receiverIcon = L.icon({
 // Starea iconitei: rosu daca e marcat (path), avertizare palpaitoare daca are problema
 function applyTxIcon(layer) {
     if (!layer._txTier && layer._txTier !== 0) return;
-    const isTarget = currentTxCoords && layer.getLatLng().equals(currentTxCoords);
+    const isTarget = (currentTxCoords && layer.getLatLng().equals(currentTxCoords)) || (selectedSite && layer.getLatLng().equals(selectedSite));
     const state = layer._txError ? 'error' : (isTarget ? 'sel' : 'normal');
     layer.setIcon(getTxIcon(layer._txTier, state));
     if (layer._icon) layer._icon.classList.toggle('error-icon-style', !!layer._txError);
@@ -494,9 +536,9 @@ function updateTitle() {
 function updateStatus() {
     const el = document.getElementById('sb-status');
     if (!el) return;
-    const total = allStations.length;
+    const total = allStations.filter(f => f.geometry && f.geometry.type === 'Point').length;
     let visible = 0;
-    if (geoLayer) geoLayer.eachLayer(l => { if (map.hasLayer(l)) visible++; });
+    if (geoLayer) geoLayer.eachLayer(l => { if (l.getLatLng && map.hasLayer(l)) visible++; });
     if (!total) { el.innerHTML = '&nbsp;'; el.classList.remove('filtered'); return; }
     if (visible === total) {
         el.innerHTML = 'All <b>' + total + '</b> locations are currently visible';
@@ -977,7 +1019,9 @@ window.toggleCoverage = function(lat, lng, powerWatts, btnId, imgPath, boundsStr
     }
     
     let content = "";
-    if (btn && btn.closest('.leaflet-popup-content')) {
+    if (btn && btn.dataset.ctx) {
+        content = btn.dataset.ctx.toLowerCase();
+    } else if (btn && btn.closest('.leaflet-popup-content')) {
         content = btn.closest('.leaflet-popup-content').innerText.toLowerCase();
     }
     
@@ -1029,6 +1073,173 @@ window.toggleCoverage = function(lat, lng, powerWatts, btnId, imgPath, boundsStr
     if(btn) { btn.innerText = "❌ Hide Coverage"; btn.classList.add('active-cov'); }
 };
 // ===============================================
+
+// ===== Detaliile amplasamentului in panoul din stanga (in stilul maps.fmdx.org) =====
+let selectedSite = null;     // L.LatLng al amplasamentului afisat
+let detailRows = [];         // posturile afisate (pentru actiunile din tabel)
+let detailSite = null;       // { name, latlng, powerWatts }
+
+const ERROR_KEYWORDS = ["(**NO AUDIO**)", "(**AUDIO PROBLEM**)", "(**VERY LOW AUDIO**)", "(**OFF AIR**)"];
+
+// "90.0 h Digi FM [E059] - 30kW [Digi_FM_][91,4_FM_] (**OFF AIR**)" -> campuri separate
+function parseStationLine(s) {
+    const raw = String(s).replace(/<[^>]*>?/gm, '').replace(/\s+/g, ' ').trim();
+    const m = raw.match(/^(\d{2,3}[.,]\d+)\s*([hv])?\s*(.*?)\s*(?:\[([0-9A-F]{4}|no ?PI)\])?\s*-\s*(\d+(?:[.,]\d+)?)\s*(kW|W)(?![a-z])\s*(.*)$/i);
+    if (!m) return { raw, freq: null, name: raw, pol: '', pi: '', kw: 0, frames: [], notes: '' };
+    const rest = m[7] || '';
+    const frames = (rest.match(/\[([^\]]*)\]/g) || []).map(x => x.slice(1, -1));
+    const noRds = !frames.length || frames.every(f => /^no ?rds$/i.test(f.trim()));
+    let kw = parseFloat(m[5].replace(',', '.'));
+    if (m[6].toLowerCase() === 'w') kw /= 1000;
+    return {
+        raw,
+        freq: parseFloat(m[1].replace(',', '.')),
+        pol: (m[2] || '').toUpperCase(),
+        name: m[3].trim() || '—',
+        pi: (m[4] && /^[0-9A-F]{4}$/i.test(m[4])) ? m[4].toUpperCase() : '',
+        kw,
+        frames: noRds ? [] : frames,
+        notes: rest.replace(/\[[^\]]*\]?/g, ' ').replace(/\s+/g, ' ').trim()
+    };
+}
+
+function formatNotes(notes) {
+    let html = escapeHtml(notes);
+    let hasError = false;
+    ERROR_KEYWORDS.forEach(k => {
+        const ek = escapeHtml(k);
+        if (html.includes(ek)) {
+            hasError = true;
+            html = html.replace(ek, `<span class="warning-emoji">⚠️</span> <span class="error-badge">${ek}</span> <span class="warning-emoji">⚠️</span>`);
+        }
+    });
+    return { html: html ? ` <span class="st-notes">${html}</span>` : '', hasError };
+}
+
+function showSiteDetails(layer) {
+    const feature = layer.feature;
+    const latlng = layer.getLatLng();
+    selectedSite = latlng;
+    refreshTxIcons();
+
+    const lines = feature.properties._lines || [];
+    const powerWatts = Math.max(1, Math.round((feature.properties._maxKw || 0.1) * 1000));
+    detailSite = { name: feature.properties.name, latlng, powerWatts };
+    detailRows = lines.map(parseStationLine);
+
+    let distTxt = '', distKm = 0;
+    if (receiverMarker) {
+        distKm = map.distance(receiverMarker.getLatLng(), latlng) / 1000;
+        distTxt = ` [<span>${Math.round(distKm)}</span> km, ${bearing(receiverMarker.getLatLng(), latlng).toFixed(0)}°]`;
+    }
+    const coords = latlng.lat.toFixed(6) + ', ' + latlng.lng.toFixed(6);
+
+    let rowsHtml = detailRows.map((r, i) => {
+        const n = formatNotes(r.notes);
+        const offAir = r.notes.includes('(**OFF AIR**)');
+        const freqHtml = r.freq !== null
+            ? `<a class="fetch" onclick="detailAction('freq', ${i})">${formatFreqLabel(r.freq)}</a> <span class="pol">${r.pol.toLowerCase()}</span>`
+            : '';
+        const nameHtml = r.freq !== null
+            ? `<a class="fetch" onclick="detailAction('station', ${i})">${escapeHtml(r.name.replace(/\*\*/g, ''))}</a>`
+            : escapeHtml(r.name);
+        const erpHtml = r.kw > 0 ? `<a onclick="detailAction('coverage', ${i})" title="Show / hide coverage">${r.kw.toFixed(3)}</a>` : '';
+        const hasRds = r.frames.length > 0;
+
+        const rdsHtml = hasRds
+            ? `<span class="rds-box" data-frames="${encodeURIComponent(JSON.stringify(r.frames))}" data-idx="0">[${escapeHtml(getDynamicRDS(r.frames[0]))}]</span>`
+            : `<span class="no-rds">no RDS</span>`;
+        const logHtml = receiverMarker
+            ? `<button class="mini-btn log" onclick="detailAction('log', ${i}, this)">✅ Log Station</button>`
+            : `<button class="mini-btn" disabled>📍 Place receiver to log</button>`;
+
+        return `<tr>
+            <td class="${offAir ? 'inactive' : ''}" style="white-space:nowrap">${freqHtml}</td>
+            <td>${nameHtml}${n.html}</td>
+            <td class="pi">${r.pi}</td>
+            <td class="erp">${erpHtml}</td>
+            <td class="rds-cell"><button class="rds-btn${hasRds ? '' : ' off'}" onclick="toggleRdsRow(${i})" title="${hasRds ? 'Show RDS' : 'No RDS'}">RDS</button></td>
+        </tr>
+        <tr class="rds-row" id="rdsrow_${i}" style="display:none">
+            <td colspan="5">${rdsHtml}
+                <div class="row-actions">
+                    <button id="cov_d${i}" class="mini-btn cov" data-ctx="${escapeHtml(r.raw)}" onclick="detailAction('coverage', ${i})">📶 Show Coverage</button>
+                    ${logHtml}
+                </div>
+            </td>
+        </tr>`;
+    }).join('');
+
+    const losHtml = receiverMarker
+        ? `<button id="los_site" class="mini-btn los" onclick="detailAction('los')">⛰️ Line of Sight</button>`
+        : '';
+
+    document.getElementById('sb-details').innerHTML =
+        `<table class="list">
+            <thead>
+                <tr><td class="location" colspan="5">
+                    <span class="close-details" onclick="clearSiteDetails()" title="Close">&#x2715;</span>
+                    <label title="${coords}" onclick="copySiteInfo(this)"><b>${escapeHtml(feature.properties.name)}</b>${distTxt}</label>
+                </td></tr>
+                <tr><th>Freq</th><th>Station</th><th>PI</th><th>ERP</th><th>RDS</th></tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+        </table>
+        <div class="txradius">${losHtml}</div>`;
+
+    document.getElementById('sb-help').style.display = 'none';
+    document.getElementById('sb-details').style.display = 'block';
+    document.getElementById('sidebar').classList.remove('collapsed');
+}
+
+function clearSiteDetails() {
+    selectedSite = null; detailRows = []; detailSite = null;
+    const d = document.getElementById('sb-details');
+    if (d) { d.innerHTML = ''; d.style.display = 'none'; }
+    const h = document.getElementById('sb-help');
+    if (h) h.style.display = '';
+    refreshTxIcons();
+}
+
+window.toggleRdsRow = function(i) {
+    const row = document.getElementById('rdsrow_' + i);
+    if (row) row.style.display = row.style.display === 'none' ? '' : 'none';
+};
+
+window.copySiteInfo = function(label) {
+    const text = label.textContent + ' ' + label.title;
+    try { navigator.clipboard.writeText(text); } catch (e) {}
+};
+
+window.detailAction = function(action, i, btn) {
+    const r = detailRows[i];
+    if (!detailSite) return;
+    const ll = detailSite.latlng;
+    if (action === 'freq' && r) {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('freqInput').value = r.freq.toFixed(2);
+        tune();
+    } else if (action === 'station' && r) {
+        document.getElementById('freqInput').value = '';
+        document.getElementById('searchInput').value = r.name.replace(/\*\*/g, '');
+        tune();
+    } else if (action === 'coverage' && r) {
+        const row = document.getElementById('rdsrow_' + i);
+        if (row) row.style.display = '';
+        toggleCoverage(ll.lat, ll.lng, Math.max(1, Math.round(r.kw * 1000)) || detailSite.powerWatts, 'cov_d' + i);
+    } else if (action === 'log' && r) {
+        let distStr = receiverMarker ? Math.round(map.distance(receiverMarker.getLatLng(), ll) / 1000) + "km" : "";
+        let pwrStr = r.kw >= 1 ? (+r.kw.toFixed(2)) + "kW" : Math.round(r.kw * 1000) + "W";
+        let logLine = `${formatFreqLabel(r.freq)} ${r.pol.toLowerCase()} ${r.name.replace(/\*\*/g, '')} - ${detailSite.name} ${distStr} ${pwrStr}`.replace(/\s+/g, ' ').trim();
+        addLogEntry(encodeURIComponent(logLine), btn);
+    } else if (action === 'los') {
+        showLOS(ll.lat, ll.lng, detailSite.name, 'los_site');
+    }
+};
+
+// Click pe harta (in afara emitatoarelor) sau Esc inchide detaliile, ca pe maps.fmdx.org
+map.on('click', () => { if (selectedSite) clearSiteDetails(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && selectedSite) clearSiteDetails(); });
 
 let lastFitKey = null;
 
@@ -1091,6 +1302,7 @@ function tune(){
         const minErp = parseFloat(String(document.getElementById('erpInput').value).replace(',', '.')) || 0;
         if (discardInactive) matched = matched.filter(s => !errorKeywords.some(k => s.includes(k)));
         if (minErp > 0) matched = matched.filter(s => lineKw(s) >= minErp);
+        newF.properties._lines = matched.slice();
         newF.properties._maxKw = matched.reduce((mx, s) => Math.max(mx, lineKw(s)), 0);
         newF.properties._cleanDescLines = matched.map(s => s.replace(/\[.*?\]/g, '').replace(/<[^>]*>?/gm, '').trim());
 
@@ -1118,7 +1330,7 @@ function tune(){
     geoLayer = L.geoJSON({ type: "FeatureCollection", features: filtered }, {
         pointToLayer: (feature, latlng) => {
             let tier = erpTier(feature.properties._maxKw || 0);
-            let isTarget = currentTxCoords && latlng.equals(currentTxCoords);
+            let isTarget = (currentTxCoords && latlng.equals(currentTxCoords)) || (selectedSite && latlng.equals(selectedSite));
             let state = feature.properties._hasError ? 'error' : (isTarget ? 'sel' : 'normal');
             let m = L.marker(latlng, {icon: getTxIcon(tier, state)});
             m._txTier = tier;
@@ -1127,18 +1339,18 @@ function tune(){
             return m;
         },
         onEachFeature: (feature, layer) => {
-            let latlng = L.latLng(feature.geometry.coordinates[1], feature.geometry.coordinates[0]);
-            let powerWatts = 100;
-            let pMatch = (feature.properties._processedDesc || "").match(/([\d\.,]+)\s*(W|kW)/i);
-            if(pMatch) {
-                let val = parseFloat(pMatch[1].replace(",", "."));
-                powerWatts = pMatch[2].toLowerCase() === "kw" ? val * 1000 : val;
+            // Contururi (ex. TRANSNISTRIA din fm_md.json): doar tooltip cu numele
+            if (!feature.geometry || feature.geometry.type !== 'Point') {
+                layer.bindTooltip(escapeHtml(feature.properties.name || ''), { sticky: true });
+                return;
             }
+            let latlng = L.latLng(feature.geometry.coordinates[1], feature.geometry.coordinates[0]);
 
-            layer.bindTooltip("", { direction: 'top', sticky: true });
-            
+            // Tooltip static deasupra emitatorului (ca pe maps.fmdx.org), nu mai urmareste mouse-ul
+            layer.bindTooltip("", { direction: 'top', sticky: false, opacity: 1 });
+
             let updateTooltipContent = () => {
-                let content = `<b>${feature.properties.name}</b>`;
+                let content = `<b>${escapeHtml(feature.properties.name)}</b>`;
                 if(receiverMarker) {
                     let d = map.distance(receiverMarker.getLatLng(), latlng)/1000;
                     let b = bearing(receiverMarker.getLatLng(), latlng).toFixed(0);
@@ -1146,61 +1358,20 @@ function tune(){
                 }
                 layer.setTooltipContent(content);
             };
+            layer.on('mouseover', updateTooltipContent);
 
-            layer.on('mouseover click', updateTooltipContent);
-            layer.on('popupopen', function() { layer.closeTooltip(); });
+            // Click stanga: detaliile posturilor apar in panoul din stanga (ca pe maps.fmdx.org)
+            layer.on('click', () => showSiteDetails(layer));
 
             layer.on("contextmenu", (e) => {
                 L.DomEvent.stopPropagation(e);
                 if(!receiverMarker) return;
                 currentTxCoords = latlng;
-                refreshTxIcons();
                 if(distanceLine) map.removeLayer(distanceLine);
                 distanceLine = L.polyline([receiverMarker.getLatLng(), latlng], {color: "red", weight: 3, dashArray: "5, 5"}).addTo(map);
-                layer.openPopup();
+                showSiteDetails(layer);
                 if (!isKeepPosition()) map.flyToBounds(distanceLine.getBounds(), Object.assign({ maxZoom: 14 }, fitPadding()));
                 applyOnlyMarked();
-            });
-
-            let btnIdCov = "cov_" + (latlng.lat + latlng.lng).toString().replace(".","");
-            let btnIdLos = "los_" + (latlng.lat + latlng.lng).toString().replace(".","");
-            let safeName = feature.properties.name.replace(/'/g, "\\'").replace(/"/g, "&quot;");
-
-            layer.bindPopup(() => {
-                let dHtml = ""; let distKm = 0;
-                if (receiverMarker) {
-                    let d = map.distance(receiverMarker.getLatLng(), latlng)/1000; distKm = d;
-                    let b = bearing(receiverMarker.getLatLng(), latlng).toFixed(0);
-                    dHtml = `<div class="dist-info-popup">Dist: <span class="dist-val">${formatDistance(d)}</span> | Azi: <span class="dist-val">${b}°</span></div>`;
-                }
-
-                let cleanLine = (feature.properties._cleanDescLines && feature.properties._cleanDescLines[0]) ? feature.properties._cleanDescLines[0] : `FM Station`;
-                let distStr = distKm > 0 ? Math.round(distKm) + "km" : "";
-                
-                let powerRegex = /\s*(?:-?\s*)?([\d\.,]+\s*(?:W|kW))/i;
-                let powerMatch = cleanLine.match(powerRegex); let pwrStr = powerMatch ? powerMatch[1] : "";
-                let nameOnly = cleanLine.replace(powerRegex, '').trim().replace(/\s*-\s*$/, '').trim(); 
-                
-                let logLine = `${nameOnly} - ${feature.properties.name} ${distStr} ${pwrStr}`.replace(/\s+/g, ' ').trim();
-                let safeLogLine = encodeURIComponent(logLine);
-
-                let coverageBtnHtml = isDefaultView ? "" : `<button id="${btnIdCov}" class="cov-btn" onclick="toggleCoverage(${latlng.lat}, ${latlng.lng}, ${powerWatts}, '${btnIdCov}')">📶 Show Coverage</button>`;
-                let losBtnHtml = ""; let logBtnHtml = "";
-                
-                if (!isDefaultView) {
-                    if (receiverMarker) {
-                        losBtnHtml = `<button id="${btnIdLos}" class="log-btn" style="background: #17a2b8; border-color: #17a2b8; margin-top: 5px;" onclick="showLOS(${latlng.lat}, ${latlng.lng}, '${safeName}', '${btnIdLos}')">⛰️ Line of Sight</button>`;
-                        logBtnHtml = `<button class="log-btn" onclick="addLogEntry('${safeLogLine}', this)">✅ Log Station</button>`;
-                    } else {
-                        logBtnHtml = `<button class="log-btn disabled-log" disabled>📍 Place receiver for LOS/Log</button>`;
-                    }
-                }
-
-                return `<b>${feature.properties.name}</b><br>${dHtml}${feature.properties._processedDesc}<br><br>${coverageBtnHtml}${losBtnHtml}${logBtnHtml}`;
-            }, {
-                maxWidth: 300,
-                minWidth: 250,
-                autoPanPadding: [16, 16]
             });
         }
     }).addTo(map);
@@ -1216,6 +1387,13 @@ function tune(){
 
     applyOnlyMarked();
     updateTitle();
+
+    // Panoul cu detalii ramane deschis pe acelasi amplasament (cu datele refiltrate), daca mai e pe harta
+    if (selectedSite) {
+        let found = null;
+        geoLayer.eachLayer(l => { if (!found && l.getLatLng && l.getLatLng().equals(selectedSite)) found = l; });
+        if (found) showSiteDetails(found); else clearSiteDetails();
+    }
 }
 
 map.on("contextmenu", (e) => {
@@ -1256,6 +1434,7 @@ function resetStationViewForCountryChange() {
     document.getElementById("searchInput").value = "";
     document.getElementById("onlyMarkedChk").checked = false;
     currentTxCoords = null;
+    clearSiteDetails();
 
     if (distanceLine) { map.removeLayer(distanceLine); distanceLine = null; }
     if (geoLayer) { map.removeLayer(geoLayer); geoLayer = null; }
