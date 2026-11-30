@@ -1276,13 +1276,13 @@ function setDmChar(dots, c, glyph) {
     }
 }
 // Schimba caracterele pe rand, de la stanga la dreapta: fiecare caracter diferit se stinge, apoi apare cel nou
-function updateDotMatrixAnim(svg, text, cells) {
+function updateDotMatrixAnim(svg, text, cells, instant) {
     const t = dmCells(text, cells);
     const old = dmCells(svg.getAttribute('aria-label') || '', cells);
     const dots = svg.querySelectorAll('.dm-on circle');
     (svg._dmTimers || []).forEach(clearTimeout);
     svg._dmTimers = [];
-    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduce = instant || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     let step = 0;
     t.forEach((ch, c) => {
         if (ch === old[c] && !reduce) return;              // caracterele identice raman pe loc
@@ -1297,8 +1297,14 @@ function updateDotMatrixAnim(svg, text, cells) {
 }
 
 // Casuta RDS: numar fix de caractere (8 pentru PS; mai mult pentru PS-urile lungi/scrolling)
+// Afisajul are mereu 8 caractere (cat PS-ul). Cadrele mai lungi (ex. scrolling PS) defileaza.
+const RDS_CELLS = 8;
+const RDS_HOLD_TICKS = 7;      // un cadru de 8 caractere sta ~7 x 350 ms = ~2,5 s
+const RDS_SCROLL_PAUSE = 3;    // la cadrele lungi: pauza la inceput si la sfarsit (in pasi)
+const RDS_TICK_MS = 350;       // viteza de defilare: un caracter la fiecare 350 ms
+
 function rdsBoxHtml(frames) {
-    const cells = Math.min(24, Math.max(8, ...frames.map(f => getDynamicRDS(f).length)));
+    const cells = RDS_CELLS;
     return `<span class="rds-box" data-frames="${encodeURIComponent(JSON.stringify(frames))}" data-idx="0" data-cells="${cells}">${dotMatrixAnimSvg(getDynamicRDS(frames[0]), cells)}</span>`;
 }
 
@@ -1703,16 +1709,45 @@ map.on("contextmenu", (e) => {
     attachReceiverEvents(); saveReceiverPos(e.latlng.lat, e.latlng.lng); updateWeather(e.latlng.lat, e.latlng.lng); tune(); 
 });
 
+// Decodorul RDS: cadrele de 8 caractere se schimba caracter cu caracter la ~2,5 s;
+// cele mai lungi de 8 defileaza cate un caracter, cu pauza la inceput si la sfarsit.
 setInterval(() => {
     document.querySelectorAll('.rds-box').forEach(box => {
-        let frames = JSON.parse(decodeURIComponent(box.dataset.frames)); let idx = parseInt(box.dataset.idx);
-        if (frames.length > 1) { idx = (idx + 1) % frames.length; box.dataset.idx = idx; }
-        const svgAnim = box.querySelector('svg.dm-anim');
-        if (svgAnim) updateDotMatrixAnim(svgAnim, getDynamicRDS(frames[idx]), Number(box.dataset.cells));
-        else if (box.dataset.cells) box.innerHTML = dotMatrixSvg(getDynamicRDS(frames[idx]), Number(box.dataset.cells));
-        else box.innerText = `[${getDynamicRDS(frames[idx])}]`;
+        const svg = box.querySelector('svg.dm-anim');
+        if (!svg) return;
+        const frames = JSON.parse(decodeURIComponent(box.dataset.frames));
+        const cells = Number(box.dataset.cells) || RDS_CELLS;
+        let idx = Number(box.dataset.idx) || 0;
+        let pos = Number(box.dataset.pos) || 0;      // pozitia de defilare in cadrul curent
+        let tick = Number(box.dataset.tick) || 0;    // pasi petrecuti in starea curenta
+        const text = getDynamicRDS(frames[idx]);
+
+        if (text.length > cells) {
+            const maxPos = text.length - cells;
+            tick++;
+            const waitHere = (pos === 0 || pos === maxPos) ? RDS_SCROLL_PAUSE : 1;
+            if (tick >= waitHere) {
+                tick = 0;
+                if (pos < maxPos) {
+                    pos++;
+                    updateDotMatrixAnim(svg, text.substr(pos, cells), cells, true);   // defilare: fara efect
+                } else {
+                    pos = 0; idx = (idx + 1) % frames.length;
+                    const nt = getDynamicRDS(frames[idx]);
+                    updateDotMatrixAnim(svg, nt.substr(0, cells), cells, frames.length === 1);
+                }
+            }
+        } else {
+            tick++;
+            if (tick >= RDS_HOLD_TICKS) {
+                tick = 0; pos = 0;
+                idx = (idx + 1) % frames.length;
+                updateDotMatrixAnim(svg, getDynamicRDS(frames[idx]).substr(0, cells), cells);
+            }
+        }
+        box.dataset.idx = idx; box.dataset.pos = pos; box.dataset.tick = tick;
     });
-}, 2500);
+}, RDS_TICK_MS);
 
 function stepFreq(delta) {
     document.getElementById("searchInput").value = "";
