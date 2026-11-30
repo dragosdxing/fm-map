@@ -5060,7 +5060,7 @@
       },
       "properties": {
         "name": "Sighișoara",
-        "description": "89.5 v Radio Son [E497] - 200W [RADIOSON][89,5_FM_][_HH:MM__]\n94.0 v Digi FM [E059] - 200W [Digi_FM_][94,0_FM_]\n94.5 v EBS Radio - 100W [EBSRadio] (**IN PLAN**)\n104.3 v Radio Gaga [noPI] - 200W [no RDS]\n105.4 v Rock FM [E057] - 200W [ROCK_FM_][_105.4__]\n105.9 v Radio ZU [E2AA] - 200W [RADIO_ZU][105.9_FM]"
+        "description": "89.5 v Radio Son [E497] - 200W [RADIOSON][89,5_FM_][_HH:MM__]\n94.0 v Digi FM [E059] - 200W [Digi_FM_][94,0_FM_]\n94.5 v EBS Radio [826E] - 100W [EBSRadio]\n104.3 v Radio Gaga [noPI] - 200W [no RDS]\n105.4 v Rock FM [E057] - 200W [ROCK_FM_][_105.4__]\n105.9 v Radio ZU [E2AA] - 200W [RADIO_ZU][105.9_FM]"
       },
       "id": "I3OTE"
     },
