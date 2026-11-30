@@ -110,7 +110,7 @@ table.list tbody tr:hover { background: #3a3d42; }
 table.list td, table.list th { border: 1px solid #555; padding: 2px 4px; }
 table.list tr td:first-child, table.list tr th:first-child { border-left: 0; }
 table.list tr td:last-child, table.list tr th:last-child { border-right: 0; }
-table.list .location { background: #4a3f12 !important; text-align: center; font-size: 1.1em; font-weight: normal; position: relative; padding: 3px 22px; }
+table.list .location { background: #4a3f12 !important; text-align: center; font-size: 13px; font-weight: normal; position: relative; padding: 3px 22px; }
 table.list .location label { cursor: pointer; }
 .close-details { position: absolute; right: 6px; top: 2px; cursor: pointer; font-weight: bold; color: #ccc; }
 .close-details:hover { color: #fff; }
@@ -195,8 +195,27 @@ hr { border: 0; border-top: 1px solid #555; margin: 10px 0; }
 #feedbackText:focus { border-color: #aaa; }
 
 .dist-info-popup { font-size: 12px; color: #aaa; margin-bottom: 8px; display: block; border-bottom: 1px solid #444; padding-bottom: 5px; }
-.receiver-popup .leaflet-popup-content { min-width: 10px !important; margin: 8px 12px; white-space: nowrap; text-align: center; font-size: 14px; }
-.receiver-popup .leaflet-popup-close-button { display: none; }
+.receiver-popup .leaflet-popup-content-wrapper {
+    background: rgba(30, 31, 34, 0.92); color: #e8e6e3; border: 1px dashed #777; border-radius: 0;
+    box-shadow: none; backdrop-filter: none; padding: 0;
+}
+.receiver-popup .leaflet-popup-tip { background: rgba(30, 31, 34, 0.92); border: 1px dashed #777; box-shadow: none; }
+.receiver-popup .leaflet-popup-content { min-width: 10px !important; margin: 0; white-space: nowrap; text-align: center; line-height: 1.4;
+    font-family: "DejaVu Sans", Verdana, sans-serif; }
+.receiver-popup .rx-head { background: #5c3b06; color: #fff; font-weight: bold; font-size: 13px; padding: 2px 12px; }
+.receiver-popup .rx-body { font-size: 12px; padding: 3px 12px 4px; }
+.receiver-popup .mono { font-family: monospace; }
+.leaflet-marker-icon.rx-icon { filter: drop-shadow(0 0 2px rgba(0,0,0,.95)) drop-shadow(0 1px 3px rgba(0,0,0,.6)); }
+
+/* Iconite de avertizare / info din tabel + fereastra mica cu mesajul */
+.note-icon { display: inline-block; cursor: pointer; vertical-align: -3px; line-height: 0; margin-left: 2px; }
+.note-icon:hover svg { filter: drop-shadow(0 0 2px rgba(255,255,255,.7)); }
+#notice-pop {
+    display: none; position: fixed; z-index: 4000; max-width: 260px;
+    background: rgba(30, 31, 34, 0.96); color: #e8e6e3; border: 1px dashed #777;
+    font: 12px "DejaVu Sans", Verdana, sans-serif; padding: 4px 8px;
+}
+#notice-pop.warn { color: #ffcf4a; font-weight: bold; }
 .dark-osm { filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%); }
 
 #ro-clock {
@@ -278,14 +297,6 @@ hr { border: 0; border-top: 1px solid #555; margin: 10px 0; }
             </table>
 
             <hr />
-            <table class="filters">
-                <tr>
-                    <td>
-                        ERP &ge; <input id="erpInput" type="number" min="0" step="0.1" placeholder="0 kW" style="width: 4.5em;" /> <span class="filter_off" onclick="clearErp()" title="Clear ERP filter">&#x2715;</span>
-                    </td>
-                </tr>
-            </table>
-
             <table class="filters">
                 <tr>
                     <td width="50%"><input type="checkbox" id="activeChk" /><label for="activeChk">Discard inactive</label></td>
@@ -480,21 +491,24 @@ function getTxIcon(tier, state) {
     return _txIconCache[key];
 }
 
-// Iconita receptor: antena Yagi alba cu umbra (in stilul QTH-ului de pe maps.fmdx.org)
+// Iconita receptor ca pe maps.fmdx.org: fisierul qth.png pus in repo langa index.html
+// (dimensiuni ca acolo: 34x26, ancora 16,25). Daca lipseste, se foloseste o antena desenata.
+const RX_FALLBACK = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="34" height="26" viewBox="0 0 34 26">' +
+    '<g stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none">' +
+    '<path d="M3 8 H31"/><path d="M5 2 V14 M11 3 V13 M17 4 V12 M23 4.5 V11.5 M29 5 V11"/><path d="M17 8 V24 M13 24 H21"/>' +
+    '</g></svg>');
 var receiverIcon = L.icon({
-    iconUrl: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
-        '<svg xmlns="http://www.w3.org/2000/svg" width="34" height="26" viewBox="0 0 34 26">' +
-        '<defs><filter id="r" x="-20%" y="-20%" width="140%" height="140%">' +
-        '<feDropShadow dx="0" dy="0" stdDeviation="1" flood-color="#000" flood-opacity="0.95"/></filter></defs>' +
-        '<g filter="url(#r)" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none">' +
-        '<path d="M3 8 H31"/>' +                                       // boom
-        '<path d="M5 2 V14 M11 3 V13 M17 4 V12 M23 4.5 V11.5 M29 5 V11"/>' + // elemente
-        '<path d="M17 8 V24 M13 24 H21"/>' +                            // catarg
-        '</g></svg>'),
+    iconUrl: 'qth.png',
     iconSize: [34, 26],
-    iconAnchor: [17, 24],
-    popupAnchor: [0, -22]
+    iconAnchor: [16, 25],
+    popupAnchor: [1, -24],
+    className: 'rx-icon'
 });
+document.addEventListener('error', e => {
+    const t = e.target;
+    if (t && t.classList && t.classList.contains('rx-icon') && !t.dataset.fb) { t.dataset.fb = '1'; t.src = RX_FALLBACK; }
+}, true);
 
 // Starea iconitei: rosu daca e marcat (path), avertizare palpaitoare daca are problema
 function applyTxIcon(layer) {
@@ -620,10 +634,7 @@ function fitPadding() {
     return { paddingTopLeft: [wide ? 430 : 30, 30], paddingBottomRight: [30, 30] };
 }
 
-window.clearErp = function() {
-    document.getElementById('erpInput').value = '';
-    tune();
-};
+
 
 function applyOnlyMarked() {
     let isChecked = document.getElementById('onlyMarkedChk').checked;
@@ -1000,9 +1011,29 @@ async function updateWeather(lat, lng) {
     } catch (err) { console.error("Eroare la meteo:", err); locEl.innerText = "Unknown"; }
 }
 
+function latLngToMaidenhead(lat, lon) {
+    lon += 180; lat += 90;
+    const A = 65, a = 97;
+    let s = String.fromCharCode(A + Math.floor(lon / 20)) + String.fromCharCode(A + Math.floor(lat / 10));
+    lon %= 20; lat %= 10;
+    s += Math.floor(lon / 2) + '' + Math.floor(lat);
+    lon %= 2; lat %= 1;
+    s += String.fromCharCode(a + Math.floor(lon * 12)) + String.fromCharCode(a + Math.floor(lat * 24));
+    return s;
+}
+
+// Fereastra receptorului in stilul maps.fmdx.org
+function receiverPopupHtml(name, lat, lng) {
+    return `<div class="rx-head">${escapeHtml(name)}</div>
+        <div class="rx-body">
+            <span class="mono">${lat.toFixed(6)}, ${lng.toFixed(6)}</span><br>
+            QTH locator: <span class="mono">${latLngToMaidenhead(lat, lng)}</span>
+        </div>`;
+}
+
 function bindReceiverPopup(lat, lng) {
-    receiverMarker.bindPopup("<b>⏳ Searching...</b>", { className: 'receiver-popup', autoClose: false, closeOnClick: false }).openPopup();
-    getLocationName(lat, lng).then(name => { if (receiverMarker) receiverMarker.setPopupContent(`<b>📍 ${name}</b>`); });
+    receiverMarker.bindPopup(receiverPopupHtml('Searching...', lat, lng), { className: 'receiver-popup', autoClose: false, closeOnClick: false, closeButton: false }).openPopup();
+    getLocationName(lat, lng).then(name => { if (receiverMarker) receiverMarker.setPopupContent(receiverPopupHtml(name, lat, lng)); });
 }
 
 function attachReceiverEvents() {
@@ -1089,8 +1120,7 @@ map.getContainer().classList.toggle('dark', document.getElementById('darkChk').c
 
 document.getElementById('geoChk').addEventListener('change', function() { if (this.checked) locateUser(); });
 document.getElementById('activeChk').addEventListener('change', () => tune());
-document.getElementById('erpInput').addEventListener('change', () => tune());
-document.getElementById('erpInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); tune(); } });
+
 
 function generateIrregularPolygon(lat, lng, radiusMeters, color, opacity, seedOffset) {
     let points = []; let numPoints = 80; let deg2rad = Math.PI / 180;
@@ -1205,18 +1235,42 @@ function parseStationLine(s) {
     };
 }
 
-function formatNotes(notes) {
-    let html = escapeHtml(notes);
-    let hasError = false;
-    ERROR_KEYWORDS.forEach(k => {
-        const ek = escapeHtml(k);
-        if (html.includes(ek)) {
-            hasError = true;
-            html = html.replace(ek, `<span class="warning-emoji">⚠️</span> <span class="error-badge">${ek}</span> <span class="warning-emoji">⚠️</span>`);
-        }
+const ICON_WARN = '<svg viewBox="0 0 24 24" width="15" height="15"><path d="M12 2.5 23 21.5H1Z" fill="#ffc107" stroke="#3a2a00" stroke-width="1.2" stroke-linejoin="round"/><rect x="11" y="8.5" width="2" height="7" rx="1" fill="#222"/><circle cx="12" cy="18.2" r="1.25" fill="#222"/></svg>';
+const ICON_INFO = '<svg viewBox="0 0 24 24" width="15" height="15"><circle cx="12" cy="12" r="10" fill="#4aa3ff" stroke="#0d2c4d" stroke-width="1.2"/><rect x="11" y="10" width="2" height="8" rx="1" fill="#fff"/><circle cx="12" cy="6.8" r="1.3" fill="#fff"/></svg>';
+
+// Notele de tip (**OFF AIR**), (**AUDIO PROBLEM**), (SCROLLING PS)... devin iconite; textul apare la click
+function formatNotes(notes, nameRaw) {
+    const items = [];
+    const take = txt => String(txt || '').replace(/\((?:\*\*)?([^()]*?)(?:\*\*)?\)|\*\*\(([^()]*?)\)\*\*/g, (m, a, b) => {
+        const msg = (a || b || '').replace(/\*/g, '').trim();
+        if (msg) items.push({ msg, warn: ERROR_KEYWORDS.some(k => k.replace(/[()*]/g, '') === msg.toUpperCase()) });
+        return ' ';
+    }).replace(/\s+/g, ' ').trim();
+    const cleanName = take(nameRaw);
+    const rest = take(notes);
+    let html = rest ? ` <span class="st-notes">${escapeHtml(rest)}</span>` : '';
+    items.forEach(it => {
+        html += ` <span class="note-icon" data-msg="${escapeHtml(it.msg)}" data-warn="${it.warn ? 1 : 0}" onclick="showNotice(event, this)" title="${escapeHtml(it.msg)}">${it.warn ? ICON_WARN : ICON_INFO}</span>`;
     });
-    return { html: html ? ` <span class="st-notes">${html}</span>` : '', hasError };
+    return { html, cleanName, hasError: items.some(i => i.warn) };
 }
+
+window.showNotice = function(ev, el) {
+    ev.stopPropagation();
+    let box = document.getElementById('notice-pop');
+    if (!box) {
+        box = document.createElement('div');
+        box.id = 'notice-pop';
+        document.body.appendChild(box);
+        document.addEventListener('click', () => { box.style.display = 'none'; });
+    }
+    box.className = el.dataset.warn === '1' ? 'warn' : '';
+    box.textContent = el.dataset.msg;
+    box.style.display = 'block';
+    const r = el.getBoundingClientRect();
+    box.style.left = Math.min(window.innerWidth - box.offsetWidth - 8, r.left) + 'px';
+    box.style.top = (r.bottom + 6) + 'px';
+};
 
 function showSiteDetails(layer) {
     const feature = layer.feature;
@@ -1237,14 +1291,14 @@ function showSiteDetails(layer) {
     const coords = latlng.lat.toFixed(6) + ', ' + latlng.lng.toFixed(6);
 
     let rowsHtml = detailRows.map((r, i) => {
-        const n = formatNotes(r.notes);
+        const n = formatNotes(r.notes, r.name);
         const offAir = r.notes.includes('(**OFF AIR**)');
         const freqHtml = r.freq !== null
             ? `<a class="fetch" onclick="detailAction('freq', ${i})">${formatFreqLabel(r.freq)}</a> <span class="pol">${r.pol.toLowerCase()}</span>`
             : '';
         const nameHtml = r.freq !== null
-            ? `<a class="fetch" onclick="detailAction('station', ${i})">${escapeHtml(r.name.replace(/\*\*/g, ''))}</a>`
-            : escapeHtml(r.name);
+            ? (n.cleanName ? `<a class="fetch" onclick="detailAction('station', ${i})">${escapeHtml(n.cleanName)}</a>` : '<i>—</i>')
+            : escapeHtml(n.cleanName || r.name);
         const erpHtml = r.kw > 0 ? `<a onclick="detailAction('coverage', ${i})" title="Show / hide coverage">${r.kw.toFixed(3)}</a>` : '';
         const hasRds = r.frames.length > 0;
 
@@ -1399,11 +1453,9 @@ function tune(){
         // Acceptăm și eticheta veche din datele existente, dar o afișăm cu noul nume.
         matched = matched.map(s => s.replace(/\(\*\*BLANK\*\*\)/gi, "(**AUDIO PROBLEM**)"));
 
-        // Filtre din panou: Discard inactive + ERP minim
+        // Filtru din panou: Discard inactive
         const discardInactive = document.getElementById('activeChk').checked;
-        const minErp = parseFloat(String(document.getElementById('erpInput').value).replace(',', '.')) || 0;
         if (discardInactive) matched = matched.filter(s => !errorKeywords.some(k => s.includes(k)));
-        if (minErp > 0) matched = matched.filter(s => lineKw(s) >= minErp);
         newF.properties._lines = matched.slice();
         newF.properties._maxKw = matched.reduce((mx, s) => Math.max(mx, lineKw(s)), 0);
         newF.properties._cleanDescLines = matched.map(s => s.replace(/\[.*?\]/g, '').replace(/<[^>]*>?/gm, '').trim());
@@ -1476,7 +1528,7 @@ function tune(){
                 }
                 currentTxCoords = latlng;
                 if(distanceLine) map.removeLayer(distanceLine);
-                distanceLine = L.polyline([receiverMarker.getLatLng(), latlng], {color: "red", weight: 2.5, opacity: 0.95}).addTo(map);
+                distanceLine = L.polyline([receiverMarker.getLatLng(), latlng], {color: "red", weight: 2.5, opacity: 0.8}).addTo(map);
                 showSiteDetails(layer);
                 if (!isKeepPosition()) map.flyToBounds(distanceLine.getBounds(), Object.assign({ maxZoom: 14 }, fitPadding()));
                 applyOnlyMarked();
