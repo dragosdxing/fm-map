@@ -1300,8 +1300,8 @@ function updateDotMatrixAnim(svg, text, cells, instant) {
 // Afisajul are mereu 8 caractere (cat PS-ul). Cadrele mai lungi (ex. scrolling PS) defileaza.
 const RDS_CELLS = 8;
 const RDS_HOLD_TICKS = 7;      // un cadru de 8 caractere sta ~7 x 350 ms = ~2,5 s
-const RDS_SCROLL_PAUSE = 3;    // la cadrele lungi: pauza la inceput si la sfarsit (in pasi)
-const RDS_TICK_MS = 350;       // viteza de defilare: un caracter la fiecare 350 ms
+const RDS_SCROLL_PAUSE = 4;    // la cadrele lungi: pauza la inceput si la sfarsit (in pasi)
+const RDS_TICK_MS = 750;       // viteza de defilare: un caracter la fiecare 350 ms
 
 function rdsBoxHtml(frames) {
     const cells = RDS_CELLS;
