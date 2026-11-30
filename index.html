@@ -145,8 +145,8 @@ svg.dm .dm-off circle { fill: #2a1b08; }
 svg.dm .dm-on circle { fill: #ffa51f; }
 svg.dm .dm-on { filter: drop-shadow(0 0 1.5px rgba(255, 150, 20, 0.9)); }
 /* RDS: tranzitie lina intre cadre (stingerea mai lenta decat aprinderea, ca la afisajele reale) */
-svg.dm-anim .dm-on circle { opacity: 0; transition: opacity .16s ease-out; }
-svg.dm-anim .dm-on circle.lit { opacity: 1; transition: opacity .10s ease-in; }
+svg.dm-anim .dm-on circle { opacity: 0; transition: opacity .06s linear; }
+svg.dm-anim .dm-on circle.lit { opacity: 1; transition: opacity .05s linear; }
 @media (prefers-reduced-motion: reduce) { svg.dm-anim .dm-on circle { transition: none !important; } }
 .rds-box {
     display: inline-block; background: #0e0904; padding: 8px 10px;
@@ -1250,7 +1250,7 @@ function dotMatrixSvg(text, cells) {
 
 // Varianta animata pentru RDS: toate punctele exista mereu, iar la schimbarea textului
 // caracterele se schimba pe rand, unul dupa altul de la stanga la dreapta (fiecare cu un fade scurt).
-const DM_CHAR_STEP_MS = 70;   // pauza dintre caractere: mai mare = schimbare mai lenta, caracter cu caracter
+const DM_CHAR_STEP_MS = 110;  // cat dureaza schimbarea unui caracter inainte de urmatorul (mai mare = mai lent)
 function dmCells(text, cells) {
     let t = [...String(text == null ? '' : text).replace(/_/g, ' ')].slice(0, cells);
     while (t.length < cells) t.push(' ');
@@ -1260,7 +1260,7 @@ function dotMatrixAnimSvg(text, cells) {
     const t = dmCells(text, cells);
     let off = '', on = '';
     t.forEach((ch, c) => {
-        const g = dmGlyph(ch), x0 = c * 6, delay = `style="transition-delay:${c * DM_CHAR_STEP_MS}ms"`;
+        const g = dmGlyph(ch), x0 = c * 6, delay = '';
         for (let y = 0; y < 7; y++) for (let x = 0; x < 5; x++) {
             const xy = `cx="${x0 + x + 0.5}" cy="${y + 0.5}" r="0.42"`;
             off += `<circle ${xy}/>`;
@@ -1269,15 +1269,29 @@ function dotMatrixAnimSvg(text, cells) {
     });
     return `<svg class="dm dm-anim" viewBox="-0.3 -0.3 ${cells * 6 - 0.4} 7.6" preserveAspectRatio="xMidYMid meet" aria-label="${escapeHtml(t.join(''))}"><g class="dm-off">${off}</g><g class="dm-on">${on}</g></svg>`;
 }
+function setDmChar(dots, c, glyph) {
+    for (let y = 0; y < 7; y++) for (let x = 0; x < 5; x++) {
+        const d = dots[c * 35 + y * 5 + x];
+        if (d) d.classList.toggle('lit', !!(glyph && (glyph[y] & (16 >> x))));
+    }
+}
+// Schimba caracterele pe rand, de la stanga la dreapta: fiecare caracter diferit se stinge, apoi apare cel nou
 function updateDotMatrixAnim(svg, text, cells) {
     const t = dmCells(text, cells);
+    const old = dmCells(svg.getAttribute('aria-label') || '', cells);
     const dots = svg.querySelectorAll('.dm-on circle');
+    (svg._dmTimers || []).forEach(clearTimeout);
+    svg._dmTimers = [];
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let step = 0;
     t.forEach((ch, c) => {
+        if (ch === old[c] && !reduce) return;              // caracterele identice raman pe loc
         const g = dmGlyph(ch);
-        for (let y = 0; y < 7; y++) for (let x = 0; x < 5; x++) {
-            const d = dots[c * 35 + y * 5 + x];
-            if (d) d.classList.toggle('lit', !!(g[y] & (16 >> x)));
-        }
+        if (reduce) { setDmChar(dots, c, g); return; }
+        const t0 = step * DM_CHAR_STEP_MS;
+        step++;
+        svg._dmTimers.push(setTimeout(() => setDmChar(dots, c, null), t0));                      // se stinge
+        svg._dmTimers.push(setTimeout(() => setDmChar(dots, c, g), t0 + DM_CHAR_STEP_MS * 0.55)); // apare noul caracter
     });
     svg.setAttribute('aria-label', t.join(''));
 }
