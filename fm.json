@@ -631,7 +631,7 @@
       },
       "properties": {
         "name": "Bârlad / Popeni",
-        "description": "93.7 v Radio Trinitas [E24D] - 5kW [TRINITAS][93,70MHz]\n95.7 v Digi FM [E059] - 10kW [DIGI_FM_][95,7_FM_]\n97.3 v Radio ZU [E2AA] - 10kW [RADIO_ZU][97.3_FM_] \n102.8 h RR.Cultural [EE01] - 30kW [no RDS]\n103.9 h RR.Actualități [EE00] - 30kW [RRACTUAL]",
+        "description": "93.7 v Radio Trinitas [E24D] - 5kW [TRINITAS][93,70MHz]\n95.7 v Digi FM [E059] - 10kW [DIGI_FM_][95,7_FM_]\n97.3 v Radio ZU [E2AA] - 10kW [RADIO_ZU][97.3_FM_] \n102.8 h RR.Cultural [EE01] - 30kW [CULTURAL]\n103.9 h RR.Actualități [EE00] - 30kW [RRACTUAL]",
         "_umap_options": {
           "color": "Black",
           "iconClass": "Drop",
