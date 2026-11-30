@@ -51,7 +51,6 @@ html, body { margin:0; padding:0; background: #000; overflow: hidden; }
     font-family: "DejaVu Sans", Verdana, sans-serif; font-size: 14px;
 }
 @media (min-width: 600px) { #sidebar { left: 60px; } }
-@media (max-width: 420px) { #sidebar { width: calc(100% - 24px); } }
 
 #sb-header { position: sticky; top: 0; z-index: 2; }
 #sb-title {
@@ -94,10 +93,10 @@ html, body { margin:0; padding:0; background: #000; overflow: hidden; }
 #sidebar a { color: #4aa3ff; text-decoration: none; cursor: pointer; }
 #sidebar a:hover { text-decoration: underline; }
 
-/* Dark mode (ca pe maps.fmdx.org) */
-#map.dark .leaflet-tile-pane { filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%); }
+
 
 #searchInput { display: none !important; }
+
 
 /* Tabelul cu posturile amplasamentului (ca table.list de pe maps.fmdx.org) */
 #sb-details { padding: 0 4px; }
@@ -116,7 +115,7 @@ table.list .location label { cursor: pointer; }
 .close-details:hover { color: #fff; }
 table.list .erp { text-align: right; font-family: monospace; white-space: nowrap; }
 table.list .pi { text-align: center; font-family: monospace; }
-table.list .pol { color: #aaa; }
+table.list .pol { text-align: center; font-family: monospace; }
 table.list .inactive { text-decoration: line-through; }
 table.list .st-notes { color: #bbb; font-size: 11px; }
 #sidebar table.list a { color: #8ec5ff; }
@@ -216,6 +215,7 @@ hr { border: 0; border-top: 1px solid #555; margin: 10px 0; }
     font: 12px "DejaVu Sans", Verdana, sans-serif; padding: 4px 8px;
 }
 #notice-pop.warn { color: #ffcf4a; font-weight: bold; }
+#notice-pop.rds-pop { max-width: 300px; text-align: center; padding: 6px 8px; }
 .dark-osm { filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%); }
 
 #ro-clock {
@@ -247,6 +247,32 @@ hr { border: 0; border-top: 1px solid #555; margin: 10px 0; }
 .chart-container canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .los-note { font-size: 11px; color: #aaa; text-align: center; margin: 5px 10px 0; }
 
+/* ===== Telefon: panoul nu mai acopera ecranul ===== */
+@media (max-width: 600px) {
+    #sidebar {
+        left: 52px; right: 8px; top: 10px; width: auto;
+        max-height: 62vh; font-size: 13px;
+    }
+    #sb-title { font-size: 15px; padding: 5px 4px; }
+    #sb-title::after { content: ' \25BE'; font-size: 12px; opacity: .8; }     /* sageata: atinge titlul ca sa deschizi/inchizi */
+    #sidebar:not(.collapsed) #sb-title::after { content: ' \25B4'; }
+    #sidebar table.filters td { padding: 3px 2px; }
+    #sidebar input[type=text], #sidebar select, #sidebar input[type=submit] { font-size: 14px; }
+    #qthInput { width: 11em !important; }
+    #sb-help { display: none !important; }          /* textul de ajutor ocupa prea mult pe telefon */
+    #sb-content > hr { display: none; }
+    table.list tbody { font-size: 12px; }
+    table.list td, table.list th { padding: 2px 3px; }
+
+    /* ceasul si meteo se muta jos-dreapta, ca sa nu se suprapuna peste panou */
+    #ro-clock { top: auto; bottom: 26px; right: 8px; font-size: 18px; padding: 4px 8px; }
+    #weather-widget { top: auto; bottom: 66px; right: 8px; padding: 4px 8px; min-width: 70px; }
+    #weather-loc { font-size: 11px; margin-bottom: 2px; }
+    .weather-temp-row { font-size: 15px; }
+
+    .modal-overlay { width: 96%; max-height: 90vh; }
+    .chart-container { height: 300px; }
+}
 </style>
 </head>
 
@@ -292,15 +318,13 @@ hr { border: 0; border-top: 1px solid #555; margin: 10px 0; }
                 <tr>
                     <td><input type="checkbox" id="keepMapChk" /><label for="keepMapChk">Keep position</label></td>
                     <td><input type="checkbox" id="geoChk" /><label for="geoChk">Geolocation</label></td>
-                    <td><input type="checkbox" id="darkChk" /><label for="darkChk">Dark mode</label></td>
                 </tr>
             </table>
 
             <hr />
             <table class="filters">
                 <tr>
-                    <td width="50%"><input type="checkbox" id="activeChk" /><label for="activeChk">Discard inactive</label></td>
-                    <td width="50%"><input type="checkbox" id="onlyMarkedChk" onchange="applyOnlyMarked()" /><label for="onlyMarkedChk">Only marked</label></td>
+                    <td><input type="checkbox" id="onlyMarkedChk" onchange="applyOnlyMarked()" /><label for="onlyMarkedChk">Only marked</label></td>
                 </tr>
             </table>
 
@@ -1027,10 +1051,7 @@ function latLngToMaidenhead(lat, lon) {
 // Fereastra receptorului in stilul maps.fmdx.org
 function receiverPopupHtml(name, lat, lng) {
     return `<div class="rx-head">${escapeHtml(name)}</div>
-        <div class="rx-body">
-            <span class="mono">${lat.toFixed(6)}, ${lng.toFixed(6)}</span><br>
-            QTH locator: <span class="mono">${latLngToMaidenhead(lat, lng)}</span>
-        </div>`;
+        <div class="rx-body">QTH locator: <span class="mono">${latLngToMaidenhead(lat, lng)}</span></div>`;
 }
 
 function bindReceiverPopup(lat, lng) {
@@ -1107,7 +1128,7 @@ document.getElementById('qthForm').addEventListener('submit', function(e) {
     if (!isKeepPosition()) map.panTo(c);
 });
 
-['keepMapChk', 'darkChk'].forEach(id => {
+['keepMapChk'].forEach(id => {
     const el = document.getElementById(id);
     try {
         const v = localStorage.getItem('opt_' + id);
@@ -1115,13 +1136,10 @@ document.getElementById('qthForm').addEventListener('submit', function(e) {
     } catch (e) { el.checked = (id === 'keepMapChk'); }
     el.addEventListener('change', () => {
         try { localStorage.setItem('opt_' + id, el.checked ? '1' : '0'); } catch (e) {}
-        if (id === 'darkChk') map.getContainer().classList.toggle('dark', el.checked);
     });
 });
-map.getContainer().classList.toggle('dark', document.getElementById('darkChk').checked);
 
 document.getElementById('geoChk').addEventListener('change', function() { if (this.checked) locateUser(); });
-document.getElementById('activeChk').addEventListener('change', () => tune());
 
 
 function generateIrregularPolygon(lat, lng, radiusMeters, color, opacity, seedOffset) {
@@ -1256,21 +1274,58 @@ function formatNotes(notes, nameRaw) {
     return { html, cleanName, hasError: items.some(i => i.warn) };
 }
 
-window.showNotice = function(ev, el) {
-    ev.stopPropagation();
+// Fereastra mica (avertizari, note, RDS): al doilea click pe aceeasi iconita o inchide
+let popAnchor = null;
+function getPop() {
     let box = document.getElementById('notice-pop');
     if (!box) {
         box = document.createElement('div');
         box.id = 'notice-pop';
+        box.addEventListener('click', e => e.stopPropagation()); // click-urile din fereastra nu o inchid
         document.body.appendChild(box);
-        document.addEventListener('click', () => { box.style.display = 'none'; });
+        document.addEventListener('click', hidePop);
     }
-    box.className = el.dataset.warn === '1' ? 'warn' : '';
-    box.textContent = el.dataset.msg;
+    return box;
+}
+function hidePop() {
+    const box = document.getElementById('notice-pop');
+    if (box) { box.style.display = 'none'; box.innerHTML = ''; }
+    popAnchor = null;
+}
+function openPop(ev, el, fill, cls) {
+    ev.stopPropagation();
+    if (popAnchor === el) { hidePop(); return; }
+    const box = getPop();
+    box.className = cls || '';
+    fill(box);
     box.style.display = 'block';
+    popAnchor = el;
     const r = el.getBoundingClientRect();
-    box.style.left = Math.min(window.innerWidth - box.offsetWidth - 8, r.left) + 'px';
-    box.style.top = (r.bottom + 6) + 'px';
+    box.style.left = Math.max(8, Math.min(window.innerWidth - box.offsetWidth - 8, r.left + r.width / 2 - box.offsetWidth / 2)) + 'px';
+    const below = r.bottom + 6;
+    box.style.top = (below + box.offsetHeight > window.innerHeight - 8 ? Math.max(8, r.top - box.offsetHeight - 6) : below) + 'px';
+}
+
+window.showNotice = function(ev, el) {
+    openPop(ev, el, box => { box.textContent = el.dataset.msg; }, el.dataset.warn === '1' ? 'warn' : '');
+};
+
+window.showRds = function(ev, el, i) {
+    const r = detailRows[i];
+    if (!r || !detailSite) return;
+    const covOn = !!activeCoverages[detailSite.latlng.lat + "_" + detailSite.latlng.lng];
+    openPop(ev, el, box => {
+        box.innerHTML =
+            (r.frames.length
+                ? `<span class="rds-box" data-frames="${encodeURIComponent(JSON.stringify(r.frames))}" data-idx="0">[${escapeHtml(getDynamicRDS(r.frames[0]))}]</span>`
+                : `<span class="no-rds">no RDS</span>`) +
+            `<div class="row-actions">
+                <button id="cov_d${i}" class="mini-btn cov${covOn ? ' active-cov' : ''}" data-ctx="${escapeHtml(r.raw)}" onclick="detailAction('coverage', ${i})">${covOn ? 'Hide coverage' : 'Show coverage'}</button>
+                ${receiverMarker
+                    ? `<button class="mini-btn log" onclick="detailAction('log', ${i}, this)">Log station</button>`
+                    : `<button class="mini-btn" disabled>Place receiver to log</button>`}
+            </div>`;
+    }, 'rds-pop');
 };
 
 function showSiteDetails(layer) {
@@ -1295,7 +1350,7 @@ function showSiteDetails(layer) {
         const n = formatNotes(r.notes, r.name);
         const offAir = r.notes.includes('(**OFF AIR**)');
         const freqHtml = r.freq !== null
-            ? `<a class="fetch" onclick="detailAction('freq', ${i})">${formatFreqLabel(r.freq)}</a> <span class="pol">${r.pol.toLowerCase()}</span>`
+            ? `<a class="fetch" onclick="detailAction('freq', ${i})">${formatFreqLabel(r.freq)}</a>`
             : '';
         const nameHtml = r.freq !== null
             ? (n.cleanName ? `<a class="fetch" onclick="detailAction('station', ${i})">${escapeHtml(n.cleanName)}</a>` : '<i>—</i>')
@@ -1303,27 +1358,13 @@ function showSiteDetails(layer) {
         const erpHtml = r.kw > 0 ? `<a onclick="detailAction('coverage', ${i})" title="Show / hide coverage">${r.kw.toFixed(3)}</a>` : '';
         const hasRds = r.frames.length > 0;
 
-        const rdsHtml = hasRds
-            ? `<span class="rds-box" data-frames="${encodeURIComponent(JSON.stringify(r.frames))}" data-idx="0">[${escapeHtml(getDynamicRDS(r.frames[0]))}]</span>`
-            : `<span class="no-rds">no RDS</span>`;
-        const logHtml = receiverMarker
-            ? `<button class="mini-btn log" onclick="detailAction('log', ${i}, this)">Log station</button>`
-            : `<button class="mini-btn" disabled>Place receiver to log</button>`;
-
         return `<tr>
             <td class="${offAir ? 'inactive' : ''}" style="white-space:nowrap">${freqHtml}</td>
+            <td class="pol">${r.pol}</td>
             <td>${nameHtml}${n.html}</td>
             <td class="pi">${r.pi}</td>
             <td class="erp">${erpHtml}</td>
-            <td class="rds-cell"><button class="rds-btn${hasRds ? '' : ' off'}" onclick="toggleRdsRow(${i})" title="${hasRds ? 'Show RDS' : 'No RDS'}"><img src="${RDS_ICON}" alt="RDS" onerror="this.outerHTML='<span class=rds-txt>RDS</span>'"></button></td>
-        </tr>
-        <tr class="rds-row" id="rdsrow_${i}" style="display:none">
-            <td colspan="5">${rdsHtml}
-                <div class="row-actions">
-                    <button id="cov_d${i}" class="mini-btn cov" data-ctx="${escapeHtml(r.raw)}" onclick="detailAction('coverage', ${i})">Show coverage</button>
-                    ${logHtml}
-                </div>
-            </td>
+            <td class="rds-cell"><button class="rds-btn${hasRds ? '' : ' off'}" onclick="showRds(event, this, ${i})" title="${hasRds ? 'Show RDS' : 'No RDS'}"><img src="${RDS_ICON}" alt="RDS" onerror="this.outerHTML='<span class=rds-txt>RDS</span>'"></button></td>
         </tr>`;
     }).join('');
 
@@ -1331,14 +1372,15 @@ function showSiteDetails(layer) {
         ? `<button id="los_site" class="mini-btn los" onclick="detailAction('los')">Line of sight</button>`
         : '';
 
+    hidePop();
     document.getElementById('sb-details').innerHTML =
         `<table class="list">
             <thead>
-                <tr><td class="location" colspan="5">
+                <tr><td class="location" colspan="6">
                     <span class="close-details" onclick="clearSiteDetails()" title="Close">&#x2715;</span>
                     <label title="${coords}" onclick="copySiteInfo(this)"><b>${escapeHtml(feature.properties.name)}</b>${distTxt}</label>
                 </td></tr>
-                <tr><th>Freq</th><th>Station</th><th>PI</th><th>ERP</th><th>RDS</th></tr>
+                <tr><th>Freq</th><th>Pol</th><th>Station</th><th>PI</th><th>ERP</th><th>RDS</th></tr>
             </thead>
             <tbody>${rowsHtml}</tbody>
         </table>
@@ -1350,6 +1392,7 @@ function showSiteDetails(layer) {
 }
 
 function clearSiteDetails() {
+    hidePop();
     selectedSite = null; detailRows = []; detailSite = null;
     const d = document.getElementById('sb-details');
     if (d) { d.innerHTML = ''; d.style.display = 'none'; }
@@ -1357,11 +1400,6 @@ function clearSiteDetails() {
     if (h) h.style.display = '';
     refreshTxIcons();
 }
-
-window.toggleRdsRow = function(i) {
-    const row = document.getElementById('rdsrow_' + i);
-    if (row) row.style.display = row.style.display === 'none' ? '' : 'none';
-};
 
 window.copySiteInfo = function(label) {
     const text = label.textContent + ' ' + label.title;
@@ -1381,8 +1419,6 @@ window.detailAction = function(action, i, btn) {
         document.getElementById('searchInput').value = r.name.replace(/\*\*/g, '');
         tune();
     } else if (action === 'coverage' && r) {
-        const row = document.getElementById('rdsrow_' + i);
-        if (row) row.style.display = '';
         toggleCoverage(ll.lat, ll.lng, Math.max(1, Math.round(r.kw * 1000)) || detailSite.powerWatts, 'cov_d' + i);
     } else if (action === 'log' && r) {
         let distStr = receiverMarker ? Math.round(map.distance(receiverMarker.getLatLng(), ll) / 1000) + "km" : "";
@@ -1454,9 +1490,6 @@ function tune(){
         // Acceptăm și eticheta veche din datele existente, dar o afișăm cu noul nume.
         matched = matched.map(s => s.replace(/\(\*\*BLANK\*\*\)/gi, "(**AUDIO PROBLEM**)"));
 
-        // Filtru din panou: Discard inactive
-        const discardInactive = document.getElementById('activeChk').checked;
-        if (discardInactive) matched = matched.filter(s => !errorKeywords.some(k => s.includes(k)));
         newF.properties._lines = matched.slice();
         newF.properties._maxKw = matched.reduce((mx, s) => Math.max(mx, lineKw(s)), 0);
         newF.properties._cleanDescLines = matched.map(s => s.replace(/\[.*?\]/g, '').replace(/<[^>]*>?/gm, '').trim());
@@ -1658,6 +1691,8 @@ window.addEventListener('DOMContentLoaded', () => {
     document.getElementById('lg-med').src = antennaSvgUrl(TX_COLORS.normal[1], 27);
     document.getElementById('lg-hi').src = antennaSvgUrl(TX_COLORS.normal[0], 32);
     document.getElementById('lg-err').src = antennaSvgUrl(TX_COLORS.error[0], 27);
+
+    if (window.matchMedia('(max-width: 600px)').matches) document.getElementById('sidebar').classList.add('collapsed');
 
     syncQthInput();
     setCountry('ro', true);
