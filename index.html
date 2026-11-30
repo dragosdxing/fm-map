@@ -43,142 +43,62 @@ html, body { margin:0; padding:0; background: #000; overflow: hidden; }
     will-change: opacity, filter;
 }
 
-#radioPanel {
-    position: absolute; top: 10px; left: 10px; 
-    background: #2b2d31; color: #eee; padding: 16px 20px;
-    border-radius: 8px; border: 1px solid #1e1f22;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.8); z-index: 1000;
-    font-family: Arial, sans-serif; font-size: 14px; width: 280px;
-    transition: all 0.3s ease;
+/* ===== Panou de control in stilul maps.fmdx.org ===== */
+#sidebar {
+    position: absolute; left: 12px; top: 12px; width: 350px;
+    max-height: calc(100% - 24px); overflow-y: auto; box-sizing: border-box;
+    background: rgba(30, 31, 34, 0.86); color: #e8e6e3;
+    border: 1px dashed #777; z-index: 1000;
+    font-family: "DejaVu Sans", Verdana, sans-serif; font-size: 14px;
 }
+@media (min-width: 600px) { #sidebar { left: 60px; } }
+@media (max-width: 420px) { #sidebar { width: calc(100% - 24px); } }
 
-@media (min-width: 600px) { #radioPanel { left: 60px; } }
+#sb-header { position: sticky; top: 0; z-index: 2; }
+#sb-title {
+    font-weight: bold; text-align: center; background: #5c3b06; color: #fff;
+    cursor: pointer; padding: 3px 4px; font-size: 17px; user-select: none;
+}
+#sb-title button {
+    font-family: monospace; font-weight: bold; cursor: pointer; font-size: 15px;
+    background: #1f1f1f; color: #fff; border: 1px solid #bbb;
+    padding: 0 10px; margin: 0 6px; line-height: 1.35;
+}
+#sidebar.collapsed #sb-expandable { display: none; }
+#sb-expandable { margin-top: 5px; }
 
-.collapsed-panel #panelContent { display: none; }
-.collapsed-panel #toggleBtn { transform: rotate(-90deg); color: #00ff00 !important; }
-.collapsed-panel { width: auto !important; padding: 10px 15px !important; }
+#sidebar table { width: 100%; margin: 0 auto; border-collapse: collapse; }
+#sidebar table.filters td { text-align: center; padding: 2px 3px; white-space: nowrap; }
+#sidebar form { margin: 0; display: inline; }
+#sidebar hr { border: none; border-top: 1px dashed #777; height: 0; margin: 5px 0; background: none; }
+#sidebar label { cursor: pointer; }
+#sidebar input[type=checkbox] { cursor: pointer; vertical-align: middle; margin: 0 4px 0 0; }
+#sidebar input[type=text], #sidebar input[type=number], #sidebar select {
+    background: #1b1c1e; color: #e8e6e3; border: 1px solid #666; border-radius: 2px;
+    font: inherit; font-size: 13px; padding: 1px 3px;
+}
+#sidebar input[type=submit] {
+    background: #2a2b2e; color: #e8e6e3; border: 1px solid #888; border-radius: 2px;
+    font: inherit; font-size: 13px; padding: 1px 6px; cursor: pointer;
+}
+#sidebar input[type=submit]:hover { border-color: #ccc; }
+.filter_off { cursor: pointer; font-weight: bold; font-size: large; user-select: none; margin-left: 2px; }
 
-.tuning-row {
-    display: flex; align-items: center; justify-content: center;
-    gap: 8px; margin: 2px 0 12px;
-}
-.lcd-screen {
-    position: relative; background: #080d08; border: 1px solid #101b10; border-radius: 5px;
-    padding: 7px 10px 6px; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; width: 144px; min-width: 144px;
-    box-shadow: inset 0 0 12px rgba(0,0,0,.95), 0 0 8px rgba(0,255,0,.12);
-}
-.lcd-display {
-    position: relative; width: 100%; height: 43px; display: flex;
-    align-items: center; justify-content: center; overflow: hidden;
-}
-/* Un singur set de segmente pentru fiecare poziție: nu există suprapuneri de fonturi,
-   deci segmentele inactive și cele aprinse rămân perfect aliniate. */
-.lcd-segments {
-    position: absolute; inset: 0; display: flex; align-items: center;
-    justify-content: center; gap: 2px; pointer-events: none;
-}
-/* Cifre puțin mai compacte, păstrând proporțiile afișajului 14-segment. */
-.lcd-digit { position: relative; flex: 0 0 21px; width: 21px; height: 34px; }
-/* Segmentele stinse rămân verde închis, nu gri. */
-.lcd-segment {
-    position: absolute; display: block; background: #07320d;
-    filter: drop-shadow(0 0 1px rgba(0, 110, 25, .32));
-    transition: background .08s ease, filter .08s ease;
-}
-.lcd-segment.on {
-    background: #45ff24;
-    filter: drop-shadow(0 0 2px rgba(60,255,35,1))
-            drop-shadow(0 0 5px rgba(0,255,0,1))
-            drop-shadow(0 0 10px rgba(0,255,0,.95))
-            drop-shadow(0 0 16px rgba(0,255,0,.72));
-}
-/* Outer horizontal and vertical bars */
-.lcd-segment.a { inset: 0 14% auto 14%; height: 12%; clip-path: polygon(17% 0, 83% 0, 100% 100%, 0 100%); }
-.lcd-segment.d { inset: auto 14% 0 14%; height: 12%; clip-path: polygon(0 0, 100% 0, 83% 100%, 17% 100%); }
-.lcd-segment.f { left: 0; top: 8%; width: 15%; height: 40%; clip-path: polygon(0 12%, 100% 0, 100% 88%, 0 100%); }
-.lcd-segment.e { left: 0; bottom: 8%; width: 15%; height: 40%; clip-path: polygon(0 0, 100% 12%, 100% 100%, 0 88%); }
-.lcd-segment.b { right: 0; top: 8%; width: 15%; height: 40%; clip-path: polygon(100% 12%, 0 0, 0 88%, 100% 100%); }
-.lcd-segment.c { right: 0; bottom: 8%; width: 15%; height: 40%; clip-path: polygon(100% 0, 0 12%, 0 100%, 100% 88%); }
-/* Split middle bar */
-.lcd-segment.g1 { left: 8%; top: 46%; width: 42%; height: 8%; clip-path: polygon(0 0, 84% 0, 100% 50%, 84% 100%, 0 100%, 14% 50%); }
-.lcd-segment.g2 { right: 8%; top: 46%; width: 42%; height: 8%; clip-path: polygon(16% 0, 100% 0, 86% 50%, 100% 100%, 16% 100%, 0 50%); }
-/* Four diagonal bars and the two centre vertical bars */
-.lcd-segment.h { left: 17%; top: 14%; width: 34%; height: 34%; clip-path: polygon(0 0, 24% 0, 100% 100%, 73% 100%); }
-.lcd-segment.i { right: 17%; top: 14%; width: 34%; height: 34%; clip-path: polygon(76% 0, 100% 0, 27% 100%, 0 100%); }
-.lcd-segment.j { left: 17%; bottom: 14%; width: 34%; height: 34%; clip-path: polygon(73% 0, 100% 0, 24% 100%, 0 100%); }
-.lcd-segment.k { right: 17%; bottom: 14%; width: 34%; height: 34%; clip-path: polygon(0 0, 27% 0, 100% 100%, 76% 100%); }
-.lcd-segment.l { left: 45%; top: 14%; width: 10%; height: 34%; clip-path: polygon(0 0, 100% 0, 100% 84%, 50% 100%, 0 84%); }
-.lcd-segment.m { left: 45%; bottom: 14%; width: 10%; height: 34%; clip-path: polygon(50% 0, 100% 16%, 100% 100%, 0 100%, 0 16%); }
-.lcd-dot {
-    flex: 0 0 4px; width: 4px; height: 4px; margin: 0 1px 3px 0;
-    border-radius: 50%; background: #07320d;
-    box-shadow: 0 0 2px rgba(0,110,25,.32);
-}
-.lcd-dot.on {
-    background: #45ff24;
-    box-shadow: 0 0 4px #39ff14, 0 0 9px rgba(0,255,0,1), 0 0 16px rgba(0,255,0,.9), 0 0 22px rgba(0,255,0,.55);
-}
-#freqInput {
-    position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%;
-    box-sizing: border-box; margin: 0; padding: 0; border: 0; outline: 0;
-    background: transparent; color: transparent; caret-color: #00ff00;
-    font: 16px Arial, sans-serif; letter-spacing: normal; text-align: center;
-    opacity: 1;
-}
-#freqInput::selection { background: rgba(0,255,0,.25); color: transparent; }
+#sb-status { text-align: center; padding: 1px 0; }
+#sb-status.filtered { background: #5c3b06; color: #fff; }
+#qth_err { color: #ff6060; font-weight: bold; }
 
-.mhz-label { color: #00ff00; font-size: 11px; margin-top: 1px; text-shadow: 0 0 7px rgba(0,255,0,.8); }
+#sb-help { margin: 0 auto; width: 310px; max-width: 100%; padding: 0 15px; box-sizing: border-box; text-align: center; line-height: 1.35; }
+#sb-help .legend { line-height: 175%; }
+#sb-help .legend img { vertical-align: middle; }
+#sb-copyright { margin: 5px 0 4px; text-align: center; font-size: small; }
+#sidebar a { color: #4aa3ff; text-decoration: none; cursor: pointer; }
+#sidebar a:hover { text-decoration: underline; }
 
-.knob-cluster { display: flex; align-items: center; gap: 7px; }
-.knob-area { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.step-buttons { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.step-btn {
-    width: 28px; height: 28px; padding: 0; margin: 0; border-radius: 5px;
-    border: 1px solid #454b50; color: #e9f5e9; font-size: 19px; line-height: 1;
-    font-weight: bold; cursor: pointer;
-    background: linear-gradient(145deg, #454b51, #24282d 70%);
-    box-shadow: 0 2px 5px rgba(0,0,0,.7), inset 0 1px 1px rgba(255,255,255,.12);
-    transition: transform .08s ease, box-shadow .15s ease, color .15s ease;
-}
-.step-btn:hover { color: #00ff00; box-shadow: 0 0 7px rgba(0,255,0,.28), 0 2px 5px rgba(0,0,0,.7); }
-.step-btn:active { transform: translateY(1px); background: #171b1e; }
-.tuning-knob {
-    position: relative; width: 62px; height: 62px; flex: 0 0 62px; border-radius: 50%;
-    border: 1px solid #090a0c; cursor: grab; user-select: none;
-    background: radial-gradient(circle at 34% 28%, #73777d 0%, #454950 22%, #2b2f35 47%, #171a1f 72%, #08090b 100%);
-    box-shadow: 0 5px 12px rgba(0,0,0,.85), inset 0 2px 4px rgba(255,255,255,.22), inset 0 -5px 9px rgba(0,0,0,.9);
-    transition: box-shadow .15s ease; outline: none;
-}
-.tuning-knob::before {
-    content: ''; position: absolute; inset: 5px; border-radius: 50%;
-    border: 1px solid rgba(255,255,255,.13); box-shadow: inset 0 1px 3px rgba(255,255,255,.12);
-}
-.tuning-knob:hover, .tuning-knob:focus-visible { box-shadow: 0 0 0 2px rgba(0,255,0,.22), 0 5px 15px rgba(0,0,0,.9), inset 0 2px 4px rgba(255,255,255,.25), inset 0 -5px 9px rgba(0,0,0,.9); }
-.tuning-knob.is-dragging { cursor: grabbing; }
-.knob-indicator {
-    position: absolute; top: 7px; left: 50%; width: 4px; height: 13px; transform: translateX(-50%);
-    border-radius: 3px; background: #00ff00; box-shadow: 0 0 5px #00ff00, 0 0 10px rgba(0,255,0,.9);
-}
-.knob-center {
-    position: absolute; width: 8px; height: 8px; left: 50%; top: 50%; transform: translate(-50%,-50%);
-    border-radius: 50%; background: #171a1e; border: 1px solid rgba(255,255,255,.12);
-}
-.knob-caption { color: #9da49d; font-size: 9px; letter-spacing: 1.3px; font-weight: bold; }
-.only-marked-row { margin: 4px 0 14px; }
+/* Dark mode (ca pe maps.fmdx.org) */
+#map.dark .leaflet-tile-pane { filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%); }
 
 #searchInput { display: none !important; }
-
-.countryBtn { cursor: pointer; padding: 6px 16px; border: 1px solid #555; background: #383a40; color: #fff; border-radius: 4px; }
-.countryBtn.active { background: #00ff00; color: #111; }
-
-.action-row { display: flex; gap: 8px; margin-top: 15px; flex-wrap: wrap; }
-.action-btn {
-    flex: 1; padding: 8px 4px; background: transparent; color: #fff; 
-    border: 1px solid #fff; border-radius: 4px; font-weight: bold;
-    font-size: 11px; text-align: center; text-decoration: none;
-    min-width: 80px; cursor: pointer;
-}
 
 .rds-box {
     display: inline-block; background: #111; color: #00ff00 !important;
@@ -252,68 +172,100 @@ hr { border: 0; border-top: 1px solid #555; margin: 10px 0; }
 #weather-loc { font-size: 13px; color: #ccc; margin-bottom: 5px; font-weight: bold; white-space: nowrap; max-width: 140px; overflow: hidden; text-overflow: ellipsis; }
 .weather-temp-row { font-size: 18px; font-weight: bold; display: flex; align-items: center; justify-content: center; gap: 6px; }
 
-.checkbox-container { margin-top: 8px; text-align: center; font-size: 13px; color: #ccc; }
-.checkbox-container label { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
-.checkbox-container input { cursor: pointer; }
-
 .chart-container { position: relative; height: 350px; width: 100%; background: #111; border-radius: 4px; border: 1px solid #000; padding: 10px; box-sizing: border-box;}
 
-.telegram-action { background: rgba(0,136,204,.12); border-color: #168ac4; color: #7dd3ff; }
-.telegram-action:hover { background: rgba(0,136,204,.25); border-color: #35b7ff; }
 </style>
 </head>
 
 <body>
 
-<div id="radioPanel">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-        <span style="font-size: 16px;"><b>📻 FM Radio Map</b></span>
-        <span id="toggleBtn" onclick="togglePanel()" style="cursor: pointer; color: #aaa; font-size: 16px; transition: transform 0.3s; padding: 0 5px; user-select: none;">▼</span>
+<div id="sidebar">
+    <div id="sb-header">
+        <div id="sb-title" onclick="toggleSidebar(event)" title="Click to collapse / expand">&nbsp;</div>
     </div>
-    
-    <div id="panelContent">
-        <div class="tuning-row">
-            <div class="lcd-screen">
-                <div class="lcd-display" aria-label="Digital FM frequency display">
-                    <div id="lcdSegments" class="lcd-segments" aria-hidden="true"></div>
-                    <input id="freqInput" type="text" value="" placeholder="" autocomplete="off" spellcheck="false" aria-label="FM frequency in MHz">
-                </div>
-                <div class="mhz-label">MHz</div>
-            </div>
-            <div class="knob-cluster">
-                <div class="knob-area">
-                    <div id="tuningKnob" class="tuning-knob" role="slider" tabindex="0" aria-label="Rotary frequency tuning" aria-valuemin="87.5" aria-valuemax="108.0" aria-valuenow="98.0" title="Drag, scroll the mouse wheel, or use arrow keys to tune"
-                         onpointerdown="startKnobDrag(event)" onpointermove="moveKnobDrag(event)" onpointerup="stopKnobDrag(event)" onpointercancel="stopKnobDrag(event)" onkeydown="handleKnobKey(event)" onwheel="handleKnobWheel(event)">
-                        <span class="knob-indicator"></span>
-                        <span class="knob-center"></span>
-                    </div>
-                    <span class="knob-caption">TUNING</span>
-                </div>
-                <div class="step-buttons" aria-label="Frequency step controls">
-                    <button type="button" class="step-btn" onclick="stepFreq(0.1)" title="Increase frequency by 0.1 MHz" aria-label="Increase frequency">+</button>
-                    <button type="button" class="step-btn" onclick="stepFreq(-0.1)" title="Decrease frequency by 0.1 MHz" aria-label="Decrease frequency">−</button>
-                </div>
+
+    <div id="sb-expandable">
+        <div id="sb-filters">
+            <input id="searchInput" type="hidden" value="">
+            <table class="filters">
+                <tr>
+                    <td>
+                        Country:
+                        <select id="countrySel" onchange="setCountry(this.value)">
+                            <option value="ro">ROU</option>
+                            <option value="md">MDA</option>
+                        </select>
+                    </td>
+                    <td>
+                        <form id="freqForm">
+                            Frequency: <input id="freqInput" type="text" autocomplete="off" spellcheck="false" style="width: 4.5em;" /> <input type="submit" value="OK" />
+                        </form>
+                    </td>
+                </tr>
+            </table>
+
+            <table class="filters">
+                <tr>
+                    <td>
+                        <form id="qthForm">
+                            QTH: <input id="qthInput" type="text" autocomplete="off" spellcheck="false" placeholder="45.908324, 27.078730" style="width: 14em;" /> <input type="submit" value="OK" />
+                        </form>
+                        <span id="qth_err"></span>
+                    </td>
+                </tr>
+            </table>
+
+            <table class="filters">
+                <tr>
+                    <td><input type="checkbox" id="keepMapChk" /><label for="keepMapChk">Keep position</label></td>
+                    <td><input type="checkbox" id="geoChk" /><label for="geoChk">Geolocation</label></td>
+                    <td><input type="checkbox" id="darkChk" /><label for="darkChk">Dark mode</label></td>
+                </tr>
+            </table>
+
+            <hr />
+            <table class="filters">
+                <tr>
+                    <td>
+                        ERP &ge; <input id="erpInput" type="number" min="0" step="0.1" placeholder="0 kW" style="width: 4.5em;" /> <span class="filter_off" onclick="clearErp()" title="Clear ERP filter">&#x2715;</span>
+                    </td>
+                </tr>
+            </table>
+
+            <table class="filters">
+                <tr>
+                    <td width="50%"><input type="checkbox" id="activeChk" /><label for="activeChk">Discard inactive</label></td>
+                    <td width="50%"><input type="checkbox" id="onlyMarkedChk" onchange="applyOnlyMarked()" /><label for="onlyMarkedChk">Only marked</label></td>
+                </tr>
+            </table>
+
+            <div id="sb-status">&nbsp;</div>
+        </div>
+
+        <div id="sb-content">
+            <hr />
+            <div id="sb-help">
+                <b>Setup your location</b><br />
+                Click on the map with a right mouse button to set your location, drag and drop the marker to change it, or type coordinates / QTH locator above. Right-click the receiver to remove it.<br />
+                <br />
+                <b>Mouse usage</b><br />
+                Left button: show details<br />
+                Right button: show path<br />
+                <br />
+                <span class="legend">
+                    <img id="lg-lo" alt="TX" /> – Low power (&lt; 0.5 kW ERP)<br />
+                    <img id="lg-med" alt="TX" /> – Medium power (&ge; 0.5 kW ERP)<br />
+                    <img id="lg-hi" alt="TX" /> – High power (&ge; 5 kW ERP)<br />
+                    <img id="lg-err" alt="TX" class="error-icon-style" /> – Off air / audio problem
+                </span>
             </div>
         </div>
 
-        <input id="searchInput" type="hidden" value="">
-        <div class="checkbox-container only-marked-row">
-            <label><input type="checkbox" id="onlyMarkedChk" onchange="applyOnlyMarked()"> Only Marked</label>
-        </div>
-
-        <div style="display: flex; justify-content: center; gap: 8px;">
-            <button id="btn-ro" class="countryBtn active" onclick="setCountry('ro')">Romania 🇷🇴</button>
-            <button id="btn-md" class="countryBtn" onclick="setCountry('md')">Moldova 🇲🇩</button>
-        </div>
-        
-        <div class="action-row">
-            <button id="geoBtn" class="action-btn" onclick="locateUser()">📍 Location</button>
-            <button class="action-btn" onclick="toggleLogModal()">📓 DX Log</button>
-            <button class="action-btn" onclick="toggleFeedbackModal()">✉️ Feedback</button>
-        </div>
-        <div class="action-row" style="margin-top: 8px;">
-            <a href="https://www.youtube.com/@dragosdxing" target="_blank" rel="noopener noreferrer" class="action-btn">▶️ My Youtube Channel</a>
-            <a href="https://t.me/infofmrou" rel="noopener noreferrer" class="action-btn telegram-action">✈️ Telegram - Info FM</a>
+        <div id="sb-copyright">
+            <a onclick="toggleLogModal()">📓 DX Log</a> &middot;
+            <a onclick="toggleFeedbackModal()">✉️ Feedback</a> &middot;
+            <a href="https://www.youtube.com/@dragosdxing" target="_blank" rel="noopener noreferrer">▶️ YouTube</a> &middot;
+            <a href="https://t.me/infofmrou" target="_blank" rel="noopener noreferrer">✈️ Telegram</a>
         </div>
     </div>
 </div>
@@ -426,17 +378,77 @@ var baseMaps = {
 };
 L.control.layers(baseMaps, null, { position: 'bottomleft' }).addTo(map);
 
-var txIcon = L.icon({
-    iconUrl: 'tx.png', 
-    iconSize: [36, 36], iconAnchor: [18, 36], popupAnchor: [0, -36], tooltipAnchor: [0, -36]
+// ===== Iconite emitator in stil maps.fmdx.org (SVG cu halo) =====
+// Trepte de putere ca pe maps.fmdx.org: [0] >= 5 kW, [1] >= 0.5 kW, [2] < 0.5 kW
+const TX_SIZES = [27, 23, 19];
+const TX_COLORS = {
+    normal: ['#1e4fff', '#2fa8ff', '#b84dff'],   // albastru / bleu / mov
+    sel:    ['#e00000', '#ff4040', '#ff7070'],   // emitator marcat (cu path)
+    error:  ['#1e4fff', '#1e4fff', '#1e4fff']    // baza albastra -> animatia de avertizare il face rosu palpaitor
+};
+const TX_SHADOW = { color: '#ffffff', blur: 1.1, opacity: 0.95 };
+
+function antennaSvgUrl(color, size) {
+    const svg =
+        '<svg xmlns="http://www.w3.org/2000/svg" width="' + size + '" height="' + size + '" viewBox="-2 -2 32 32">' +
+        '<defs><filter id="s" x="-30%" y="-30%" width="160%" height="160%">' +
+        '<feDropShadow dx="0" dy="0" stdDeviation="' + TX_SHADOW.blur + '" flood-color="' + TX_SHADOW.color + '" flood-opacity="' + TX_SHADOW.opacity + '"/>' +
+        '</filter></defs>' +
+        '<g filter="url(#s)" fill="none" stroke="' + color + '" stroke-width="2.4" stroke-linecap="round">' +
+        '<circle cx="14" cy="10" r="2.6" fill="' + color + '"/>' +
+        '<path d="M14 12.5 L10 26 M14 12.5 L18 26 M11.2 21.5 H16.8"/>' +
+        '<path d="M9.5 5.5a6.5 6.5 0 0 0 0 9M18.5 5.5a6.5 6.5 0 0 1 0 9"/>' +
+        '<path d="M6.2 2.6a10.5 10.5 0 0 0 0 14.8M21.8 2.6a10.5 10.5 0 0 1 0 14.8"/>' +
+        '</g></svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+function erpTier(kw) { return kw >= 5 ? 0 : (kw >= 0.5 ? 1 : 2); }
+
+const _txIconCache = {};
+function getTxIcon(tier, state) {
+    const key = state + tier;
+    if (!_txIconCache[key]) {
+        const s = TX_SIZES[tier];
+        _txIconCache[key] = L.icon({
+            iconUrl: antennaSvgUrl(TX_COLORS[state][tier], s),
+            iconSize: [s, s],
+            iconAnchor: [Math.round(s / 2), Math.round(s * 28 / 32)],
+            popupAnchor: [0, -Math.round(s * 0.8)],
+            tooltipAnchor: [0, -Math.round(s * 0.8)]
+        });
+    }
+    return _txIconCache[key];
+}
+
+// Iconita receptor: antena Yagi alba cu umbra (in stilul QTH-ului de pe maps.fmdx.org)
+var receiverIcon = L.icon({
+    iconUrl: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="34" height="26" viewBox="0 0 34 26">' +
+        '<defs><filter id="r" x="-20%" y="-20%" width="140%" height="140%">' +
+        '<feDropShadow dx="0" dy="0" stdDeviation="1" flood-color="#000" flood-opacity="0.95"/></filter></defs>' +
+        '<g filter="url(#r)" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none">' +
+        '<path d="M3 8 H31"/>' +                                       // boom
+        '<path d="M5 2 V14 M11 3 V13 M17 4 V12 M23 4.5 V11.5 M29 5 V11"/>' + // elemente
+        '<path d="M17 8 V24 M13 24 H21"/>' +                            // catarg
+        '</g></svg>'),
+    iconSize: [34, 26],
+    iconAnchor: [17, 24],
+    popupAnchor: [0, -22]
 });
 
-var receiverIcon = L.icon({
-    iconUrl: 'rx.png', 
-    iconSize: [36, 36],      
-    iconAnchor: [18, 18],    
-    popupAnchor: [0, -18]
-});
+// Starea iconitei: rosu daca e marcat (path), avertizare palpaitoare daca are problema
+function applyTxIcon(layer) {
+    if (!layer._txTier && layer._txTier !== 0) return;
+    const isTarget = currentTxCoords && layer.getLatLng().equals(currentTxCoords);
+    const state = layer._txError ? 'error' : (isTarget ? 'sel' : 'normal');
+    layer.setIcon(getTxIcon(layer._txTier, state));
+    if (layer._icon) layer._icon.classList.toggle('error-icon-style', !!layer._txError);
+}
+
+function refreshTxIcons() {
+    if (geoLayer) geoLayer.eachLayer(applyTxIcon);
+}
 
 let geoLayer = null, allStations = [], receiverMarker = null, distanceLine = null, activeCoverages = {}, currentTxCoords = null;
 let losChartInstance = null; 
@@ -447,8 +459,111 @@ window.closeAllModals = function() {
     document.getElementById('losModal').style.display = 'none';
 };
 
-window.togglePanel = function() {
-    document.getElementById('radioPanel').classList.toggle('collapsed-panel');
+window.toggleSidebar = function(ev) {
+    if (ev && ev.target.closest('button')) return; // butoanele - / + din titlu nu pliaza panoul
+    document.getElementById('sidebar').classList.toggle('collapsed');
+};
+
+// ===== Titlul panoului (ca pe maps.fmdx.org) =====
+const COUNTRY_CODES = { ro: 'ROU', md: 'MDA' };
+let currentCountry = 'ro';
+
+function formatFreqLabel(v) {
+    let s = v.toFixed(2);
+    return s.endsWith('0') ? s.slice(0, -1) : s; // 90.10 -> 90.1, 90.05 ramane
+}
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function updateTitle() {
+    const title = document.getElementById('sb-title');
+    const freq = parseFloat((document.getElementById('freqInput').value || '').replace(',', '.'));
+    const search = document.getElementById('searchInput').value.trim();
+    if (search) {
+        title.innerHTML = 'Search: ' + escapeHtml(search);
+    } else if (Number.isFinite(freq)) {
+        title.innerHTML = 'Frequency: <button type="button" onclick="stepFreq(-0.1)">-</button> ' +
+            formatFreqLabel(freq) + ' MHz <button type="button" onclick="stepFreq(0.1)">+</button>';
+    } else {
+        title.innerHTML = 'Country: ' + COUNTRY_CODES[currentCountry];
+    }
+}
+
+function updateStatus() {
+    const el = document.getElementById('sb-status');
+    if (!el) return;
+    const total = allStations.length;
+    let visible = 0;
+    if (geoLayer) geoLayer.eachLayer(l => { if (map.hasLayer(l)) visible++; });
+    if (!total) { el.innerHTML = '&nbsp;'; el.classList.remove('filtered'); return; }
+    if (visible === total) {
+        el.innerHTML = 'All <b>' + total + '</b> locations are currently visible';
+        el.classList.remove('filtered');
+    } else {
+        el.innerHTML = 'Filtered <b>' + visible + '</b> out of <b>' + total + '</b> locations';
+        el.classList.add('filtered');
+    }
+}
+
+// ===== QTH: coordonate zecimale sau QTH locator (Maidenhead) =====
+function maidenheadToLatLng(loc) {
+    loc = loc.trim().toUpperCase();
+    if (!/^[A-R]{2}[0-9]{2}([A-X]{2}([0-9]{2})?)?$/.test(loc)) return null;
+    let lon = (loc.charCodeAt(0) - 65) * 20 - 180 + Number(loc[2]) * 2;
+    let lat = (loc.charCodeAt(1) - 65) * 10 - 90 + Number(loc[3]);
+    let lonSz = 2, latSz = 1;
+    if (loc.length >= 6) {
+        lon += (loc.charCodeAt(4) - 65) * 5 / 60; lat += (loc.charCodeAt(5) - 65) * 2.5 / 60;
+        lonSz = 5 / 60; latSz = 2.5 / 60;
+    }
+    if (loc.length === 8) {
+        lon += Number(loc[6]) * 0.5 / 60; lat += Number(loc[7]) * 0.25 / 60;
+        lonSz = 0.5 / 60; latSz = 0.25 / 60;
+    }
+    return [lat + latSz / 2, lon + lonSz / 2]; // centrul patratului
+}
+
+function parseQth(txt) {
+    txt = (txt || '').trim();
+    const mh = maidenheadToLatLng(txt);
+    if (mh) return mh;
+    // "45.9083, 27.0787" / "45.9083 27.0787" / "45.9083;27.0787" / "45,9083 27,0787"
+    let parts = txt.replace(/[()\[\]°NnEe]/g, ' ').split(/\s*[;,]\s*|\s+/).filter(Boolean);
+    if (parts.length === 4) parts = [parts[0] + '.' + parts[1], parts[2] + '.' + parts[3]];
+    if (parts.length !== 2) return null;
+    const lat = parseFloat(parts[0]), lon = parseFloat(parts[1]);
+    if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
+    return [lat, lon];
+}
+
+function syncQthInput() {
+    const inp = document.getElementById('qthInput');
+    if (!inp || document.activeElement === inp) return;
+    inp.value = receiverMarker
+        ? receiverMarker.getLatLng().lat.toFixed(6) + ', ' + receiverMarker.getLatLng().lng.toFixed(6)
+        : '';
+}
+
+function setReceiverAt(lat, lng) {
+    if (receiverMarker) map.removeLayer(receiverMarker);
+    if (distanceLine) { map.removeLayer(distanceLine); distanceLine = null; currentTxCoords = null; }
+    receiverMarker = L.marker(L.latLng(lat, lng), { icon: receiverIcon, draggable: true }).addTo(map);
+    bindReceiverPopup(lat, lng); attachReceiverEvents(); saveReceiverPos(lat, lng); updateWeather(lat, lng);
+    tune();
+}
+
+function isKeepPosition() { return document.getElementById('keepMapChk').checked; }
+
+function fitPadding() {
+    const wide = map.getSize().x > 700;
+    return { paddingTopLeft: [wide ? 430 : 30, 30], paddingBottomRight: [30, 30] };
+}
+
+window.clearErp = function() {
+    document.getElementById('erpInput').value = '';
+    tune();
 };
 
 function applyOnlyMarked() {
@@ -470,10 +585,11 @@ function applyOnlyMarked() {
             }
         }
     });
+    updateStatus();
 }
 
-function saveReceiverPos(lat, lng) { localStorage.setItem('savedReceiverPos', JSON.stringify({lat: lat, lng: lng})); }
-function clearReceiverPos() { localStorage.removeItem('savedReceiverPos'); }
+function saveReceiverPos(lat, lng) { localStorage.setItem('savedReceiverPos', JSON.stringify({lat: lat, lng: lng})); syncQthInput(); }
+function clearReceiverPos() { localStorage.removeItem('savedReceiverPos'); syncQthInput(); }
 
 window.dxLog = JSON.parse(localStorage.getItem('dxLog') || '[]');
 
@@ -756,6 +872,7 @@ function attachReceiverEvents() {
     receiverMarker.on("drag", updateLine);
     receiverMarker.on("dragend", () => { 
         let lat = receiverMarker.getLatLng().lat; let lng = receiverMarker.getLatLng().lng;
+        document.getElementById('geoChk').checked = false;
         bindReceiverPopup(lat, lng); saveReceiverPos(lat, lng); updateWeather(lat, lng); tune(); 
     });
     receiverMarker.on("contextmenu", (ev) => {
@@ -776,19 +893,13 @@ try {
 } catch (e) { console.error("Error loading receiver position:", e); }
 
 function locateUser() {
-    let btn = document.getElementById("geoBtn");
-    if (!navigator.geolocation) { alert("Geolocation is not supported by your browser."); return; }
-    btn.innerHTML = "⏳ Locating...";
+    let chk = document.getElementById("geoChk");
+    if (!navigator.geolocation) { alert("Geolocation is not supported by your browser."); chk.checked = false; return; }
     navigator.geolocation.getCurrentPosition((position) => {
         const { latitude, longitude } = position.coords;
-        const latlng = L.latLng(latitude, longitude);
-        if (receiverMarker) map.removeLayer(receiverMarker);
-        if (distanceLine) { map.removeLayer(distanceLine); distanceLine = null; currentTxCoords = null; }
-        
-        receiverMarker = L.marker(latlng, { icon: receiverIcon, draggable: true }).addTo(map);
-        bindReceiverPopup(latitude, longitude); attachReceiverEvents(); saveReceiverPos(latitude, longitude); updateWeather(latitude, longitude);
-        map.setView(latlng, 10); btn.innerHTML = "📍 Location"; tune(); 
-    }, () => { alert("Unable to retrieve your location."); btn.innerHTML = "📍 Location"; });
+        setReceiverAt(latitude, longitude);
+        if (!isKeepPosition()) map.setView([latitude, longitude], 10);
+    }, () => { alert("Unable to retrieve your location."); chk.checked = false; });
 }
 
 document.getElementById('freqInput').addEventListener('input', function(e) {
@@ -802,18 +913,44 @@ document.getElementById('freqInput').addEventListener('input', function(e) {
     }
     if (parseFloat(val) > 108.0) val = '108.00';
     if (e.target.value !== val) e.target.value = val;
-    tune();
-    syncKnobToFrequency();
 });
 
-document.getElementById('freqInput').addEventListener('blur', function(e) {
-    const value = parseFloat(e.target.value.replace(',', '.'));
-    if (Number.isFinite(value) && e.target.value.trim() !== '') {
-        e.target.value = Math.max(87.5, Math.min(108.0, value)).toFixed(2);
-        tune();
-        syncKnobToFrequency();
-    }
+// Frecventa se aplica la OK / Enter (ca pe maps.fmdx.org). Gol + OK = toate emitatoarele.
+document.getElementById('freqForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const inp = document.getElementById('freqInput');
+    document.getElementById('searchInput').value = '';
+    const value = parseFloat(inp.value.replace(',', '.'));
+    inp.value = (Number.isFinite(value) && inp.value.trim() !== '') ? Math.max(87.5, Math.min(108.0, value)).toFixed(2) : '';
+    tune();
 });
+
+document.getElementById('qthForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const err = document.getElementById('qth_err');
+    const c = parseQth(document.getElementById('qthInput').value);
+    if (!c) { err.textContent = 'wrong format'; return; }
+    err.textContent = '';
+    document.getElementById('geoChk').checked = false;
+    document.getElementById('qthInput').blur();
+    setReceiverAt(c[0], c[1]);
+    if (!isKeepPosition()) map.panTo(c);
+});
+
+['keepMapChk', 'darkChk'].forEach(id => {
+    const el = document.getElementById(id);
+    try { el.checked = localStorage.getItem('opt_' + id) === '1'; } catch (e) {}
+    el.addEventListener('change', () => {
+        try { localStorage.setItem('opt_' + id, el.checked ? '1' : '0'); } catch (e) {}
+        if (id === 'darkChk') map.getContainer().classList.toggle('dark', el.checked);
+    });
+});
+map.getContainer().classList.toggle('dark', document.getElementById('darkChk').checked);
+
+document.getElementById('geoChk').addEventListener('change', function() { if (this.checked) locateUser(); });
+document.getElementById('activeChk').addEventListener('change', () => tune());
+document.getElementById('erpInput').addEventListener('change', () => tune());
+document.getElementById('erpInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); tune(); } });
 
 function generateIrregularPolygon(lat, lng, radiusMeters, color, opacity, seedOffset) {
     let points = []; let numPoints = 80; let deg2rad = Math.PI / 180;
@@ -893,6 +1030,16 @@ window.toggleCoverage = function(lat, lng, powerWatts, btnId, imgPath, boundsStr
 };
 // ===============================================
 
+let lastFitKey = null;
+
+// Puterea (kW) dintr-o linie de post, ex. "90.0 Radio X - 1 kW [RDS]" -> 1
+function lineKw(s) {
+    const m = String(s).replace(/\[.*?\]/g, '').replace(/<[^>]*>?/gm, '').match(/(\d+(?:[.,]\d+)?)\s*(kW|W)(?![a-z])/i);
+    if (!m) return 0;
+    const v = parseFloat(m[1].replace(',', '.'));
+    return m[2].toLowerCase() === 'kw' ? v : v / 1000;
+}
+
 function tune(){
     let freqValue = document.getElementById("freqInput").value;
     let freq = parseFloat(freqValue.replace(',', '.'));
@@ -938,6 +1085,13 @@ function tune(){
         
         // Acceptăm și eticheta veche din datele existente, dar o afișăm cu noul nume.
         matched = matched.map(s => s.replace(/\(\*\*BLANK\*\*\)/gi, "(**AUDIO PROBLEM**)"));
+
+        // Filtre din panou: Discard inactive + ERP minim
+        const discardInactive = document.getElementById('activeChk').checked;
+        const minErp = parseFloat(String(document.getElementById('erpInput').value).replace(',', '.')) || 0;
+        if (discardInactive) matched = matched.filter(s => !errorKeywords.some(k => s.includes(k)));
+        if (minErp > 0) matched = matched.filter(s => lineKw(s) >= minErp);
+        newF.properties._maxKw = matched.reduce((mx, s) => Math.max(mx, lineKw(s)), 0);
         newF.properties._cleanDescLines = matched.map(s => s.replace(/\[.*?\]/g, '').replace(/<[^>]*>?/gm, '').trim());
 
         let hasError = false;
@@ -959,12 +1113,17 @@ function tune(){
         newF.properties._processedDesc = formatted.join("<br><hr>");
         newF.properties._hasError = hasError;
         return newF;
-    });
+    }).filter(f => f.properties._cleanDescLines.length > 0);
 
     geoLayer = L.geoJSON({ type: "FeatureCollection", features: filtered }, {
         pointToLayer: (feature, latlng) => {
-            let m = L.marker(latlng, {icon: txIcon});
-            if(feature.properties._hasError) m.on('add', function(){ this._icon.classList.add('error-icon-style'); });
+            let tier = erpTier(feature.properties._maxKw || 0);
+            let isTarget = currentTxCoords && latlng.equals(currentTxCoords);
+            let state = feature.properties._hasError ? 'error' : (isTarget ? 'sel' : 'normal');
+            let m = L.marker(latlng, {icon: getTxIcon(tier, state)});
+            m._txTier = tier;
+            m._txError = feature.properties._hasError;
+            m.on('add', function(){ if (this._icon) this._icon.classList.toggle('error-icon-style', !!this._txError); });
             return m;
         },
         onEachFeature: (feature, layer) => {
@@ -995,10 +1154,11 @@ function tune(){
                 L.DomEvent.stopPropagation(e);
                 if(!receiverMarker) return;
                 currentTxCoords = latlng;
+                refreshTxIcons();
                 if(distanceLine) map.removeLayer(distanceLine);
                 distanceLine = L.polyline([receiverMarker.getLatLng(), latlng], {color: "red", weight: 3, dashArray: "5, 5"}).addTo(map);
                 layer.openPopup();
-                map.flyToBounds(distanceLine.getBounds(), { paddingTopLeft: [50, 220], paddingBottomRight: [50, 50], maxZoom: 14 });
+                if (!isKeepPosition()) map.flyToBounds(distanceLine.getBounds(), Object.assign({ maxZoom: 14 }, fitPadding()));
                 applyOnlyMarked();
             });
 
@@ -1044,11 +1204,23 @@ function tune(){
             });
         }
     }).addTo(map);
+
+    // Fara "Keep position": la schimbarea frecventei / cautarii, harta se incadreaza pe emitatoarele gasite
+    const filterKey = currentCountry + '|' + freqValue + '|' + searchTerm;
+    if (filterKey !== lastFitKey) {
+        lastFitKey = filterKey;
+        if (!isDefaultView && !isKeepPosition() && filtered.length) {
+            map.fitBounds(geoLayer.getBounds(), Object.assign({ maxZoom: 10 }, fitPadding()));
+        }
+    }
+
     applyOnlyMarked();
+    updateTitle();
 }
 
 map.on("contextmenu", (e) => {
     if(e.originalEvent.target.closest(".leaflet-marker-icon")) return;
+    document.getElementById('geoChk').checked = false;
     if(receiverMarker) map.removeLayer(receiverMarker);
     if(distanceLine) { map.removeLayer(distanceLine); distanceLine = null; currentTxCoords = null; }
     
@@ -1065,146 +1237,6 @@ setInterval(() => {
     });
 }, 2500);
 
-let knobDragState = null;
-let knobWheelRemainder = 0;
-const KNOB_DEGREES_PER_STEP = 270 / 205; // cursă de 270° pentru banda FM 87.5–108.0 MHz
-
-function handleKnobWheel(event) {
-    // Mouse wheel up = +0.1 MHz; wheel down = -0.1 MHz.
-    event.preventDefault();
-    event.stopPropagation(); // nu lăsăm Leaflet să facă zoom în hartă cât timp reglăm frecvența
-    let wheelUnits = event.deltaY;
-    if (event.deltaMode === 1) wheelUnits /= 3;       // Firefox: de regulă 3 linii / rotiță
-    else if (event.deltaMode === 2) wheelUnits *= 1; // pagină
-    else wheelUnits /= 100;                         // Chrome / trackpad: pixeli
-
-    knobWheelRemainder += wheelUnits;
-    const steps = knobWheelRemainder >= 0
-        ? Math.floor(knobWheelRemainder)
-        : Math.ceil(knobWheelRemainder);
-    if (steps !== 0) {
-        knobWheelRemainder -= steps;
-        stepFreq(-steps * 0.1);
-    }
-}
-
-const LCD_DIGIT_SEGMENTS = {
-    // Numeric glyphs follow the supplied 14-segment reference; diagonals are reserved for letters.
-    '0': ['a','b','c','d','e','f'],
-    '1': ['b','c'],
-    '2': ['a','b','g1','g2','e','d'],
-    '3': ['a','b','c','d','g1','g2'],
-    '4': ['f','g1','g2','b','c'],
-    '5': ['a','f','g1','g2','c','d'],
-    '6': ['a','f','g1','g2','e','c','d'],
-    '7': ['a','b','c'],
-    // 8 follows the classic radio-tuner numeral: outer bars + both centre bars.
-    // Diagonals and centre verticals stay dim, as in the 14-segment reference.
-    '8': ['a','b','c','d','e','f','g1','g2'],
-    '9': ['a','b','c','d','f','g1','g2']
-};
-
-function renderLcdDisplay(rawValue) {
-    const container = document.getElementById('lcdSegments');
-    if (!container) return;
-    const text = String(rawValue || '').trim().replace(',', '.');
-    let digitText = '     ';
-    let dotLit = false;
-    if (text !== '') {
-        const numericValue = parseFloat(text);
-        if (Number.isFinite(numericValue)) {
-            const fixed = Math.max(0, numericValue).toFixed(2);
-            const parts = fixed.split('.');
-            digitText = (parts[0].padStart(3, ' ').slice(-3) + parts[1]).slice(0, 5);
-            dotLit = true;
-        }
-    }
-
-    container.innerHTML = '';
-    [...digitText].forEach((char, index) => {
-        const digit = document.createElement('span');
-        digit.className = 'lcd-digit';
-        const activeSegments = LCD_DIGIT_SEGMENTS[char] || [];
-        ['a','b','c','d','e','f','g1','g2','h','i','j','k','l','m'].forEach(segmentName => {
-            const segment = document.createElement('i');
-            segment.className = 'lcd-segment ' + segmentName + (activeSegments.includes(segmentName) ? ' on' : '');
-            digit.appendChild(segment);
-        });
-        container.appendChild(digit);
-        if (index === 2) {
-            const dot = document.createElement('i');
-            dot.className = 'lcd-dot' + (dotLit ? ' on' : '');
-            container.appendChild(dot);
-        }
-    });
-}
-
-function syncKnobToFrequency() {
-    const knob = document.getElementById('tuningKnob');
-    const input = document.getElementById('freqInput');
-    if (!knob || !input) return;
-    const rawValue = input.value.trim();
-    let value = parseFloat(rawValue.replace(',', '.'));
-    const hasFrequency = rawValue !== '' && !Number.isNaN(value);
-    if (Number.isNaN(value)) value = 98.0;
-    value = Math.max(87.5, Math.min(108.0, value));
-    const angle = -135 + ((value - 87.5) / 20.5) * 270;
-    knob.style.transform = `rotate(${angle}deg)`;
-    knob.setAttribute('aria-valuenow', value.toFixed(1));
-    renderLcdDisplay(hasFrequency ? value.toFixed(2) : '');
-}
-
-function startKnobDrag(event) {
-    if (event.button !== undefined && event.button !== 0) return;
-    event.preventDefault();
-    const knob = event.currentTarget;
-    const rect = knob.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    const angle = Math.atan2(event.clientY - cy, event.clientX - cx) * 180 / Math.PI;
-    knobDragState = { pointerId: event.pointerId, lastAngle: angle, accumulated: 0 };
-    knob.classList.add('is-dragging');
-    if (knob.setPointerCapture) knob.setPointerCapture(event.pointerId);
-}
-
-function moveKnobDrag(event) {
-    if (!knobDragState || event.pointerId !== knobDragState.pointerId) return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    const angle = Math.atan2(event.clientY - cy, event.clientX - cx) * 180 / Math.PI;
-    let delta = angle - knobDragState.lastAngle;
-    if (delta > 180) delta -= 360;
-    if (delta < -180) delta += 360;
-    knobDragState.lastAngle = angle;
-    knobDragState.accumulated += delta;
-
-    const steps = knobDragState.accumulated >= 0
-        ? Math.floor(knobDragState.accumulated / KNOB_DEGREES_PER_STEP)
-        : Math.ceil(knobDragState.accumulated / KNOB_DEGREES_PER_STEP);
-    if (steps !== 0) {
-        knobDragState.accumulated -= steps * KNOB_DEGREES_PER_STEP;
-        stepFreq(steps * 0.1);
-    }
-}
-
-function stopKnobDrag(event) {
-    if (!knobDragState) return;
-    const knob = event.currentTarget;
-    if (event.pointerId === undefined || event.pointerId === knobDragState.pointerId) {
-        knobDragState = null;
-        knob.classList.remove('is-dragging');
-        syncKnobToFrequency();
-    }
-}
-
-function handleKnobKey(event) {
-    if (event.key === 'ArrowRight' || event.key === 'ArrowUp') { event.preventDefault(); stepFreq(0.1); }
-    else if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') { event.preventDefault(); stepFreq(-0.1); }
-    else if (event.key === 'Home') { event.preventDefault(); document.getElementById('freqInput').value = '87.50'; tune(); syncKnobToFrequency(); }
-    else if (event.key === 'End') { event.preventDefault(); document.getElementById('freqInput').value = '108.00'; tune(); syncKnobToFrequency(); }
-}
-
 function stepFreq(delta) {
     document.getElementById("searchInput").value = "";
     let i = document.getElementById("freqInput");
@@ -1215,7 +1247,6 @@ function stepFreq(delta) {
     if (v > 108.0) v = 87.5;
     i.value = v.toFixed(2);
     tune();
-    syncKnobToFrequency();
 }
 
 let countryLoadSequence = 0;
@@ -1233,12 +1264,13 @@ function resetStationViewForCountryChange() {
     allStations = [];
     map.closePopup();
     window.history.replaceState(null, '', window.location.pathname);
-    syncKnobToFrequency();
+    updateTitle();
+    updateStatus();
 }
 
 function setCountry(c, preserveInitialFilter = false){
-    document.getElementById("btn-ro").className = (c=='ro'?'countryBtn active':'countryBtn');
-    document.getElementById("btn-md").className = (c=='md'?'countryBtn active':'countryBtn');
+    currentCountry = (c == 'md') ? 'md' : 'ro';
+    document.getElementById("countrySel").value = currentCountry;
 
     // Every deliberate country-button click resets frequency/search and restores all emitters.
     // Initial page loading may preserve a shared ?freq= or ?q= URL.
@@ -1251,7 +1283,6 @@ function setCountry(c, preserveInitialFilter = false){
         if (requestId !== countryLoadSequence) return;
         allStations = Array.isArray(d.features) ? d.features : [];
         tune();
-        syncKnobToFrequency();
     })
     .catch(err => {
         if (requestId !== countryLoadSequence) return;
@@ -1282,8 +1313,15 @@ window.addEventListener('DOMContentLoaded', () => {
     }
     else if(urlParams.has('q')) { document.getElementById('searchInput').value = urlParams.get('q'); document.getElementById('freqInput').value = ''; }
     else { document.getElementById('freqInput').value = ''; document.getElementById('searchInput').value = ''; }
+    // Iconitele din legenda panoului
+    document.getElementById('lg-lo').src = antennaSvgUrl(TX_COLORS.normal[2], 19);
+    document.getElementById('lg-med').src = antennaSvgUrl(TX_COLORS.normal[1], 23);
+    document.getElementById('lg-hi').src = antennaSvgUrl(TX_COLORS.normal[0], 27);
+    document.getElementById('lg-err').src = antennaSvgUrl(TX_COLORS.error[0], 23);
+
+    syncQthInput();
     setCountry('ro', true);
-    syncKnobToFrequency();
+    updateTitle();
 });
 </script>
 </body>
