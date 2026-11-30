@@ -144,6 +144,10 @@ svg.dm { display: block; overflow: visible; }
 svg.dm .dm-off circle { fill: #2a1b08; }
 svg.dm .dm-on circle { fill: #ffa51f; }
 svg.dm .dm-on { filter: drop-shadow(0 0 1.5px rgba(255, 150, 20, 0.9)); }
+/* RDS: tranzitie lina intre cadre (stingerea mai lenta decat aprinderea, ca la afisajele reale) */
+svg.dm-anim .dm-on circle { opacity: 0; transition: opacity .16s ease-out; }
+svg.dm-anim .dm-on circle.lit { opacity: 1; transition: opacity .10s ease-in; }
+@media (prefers-reduced-motion: reduce) { svg.dm-anim .dm-on circle { transition: none !important; } }
 .rds-box {
     display: inline-block; background: #0e0904; padding: 8px 10px;
     border: 1px solid #3b2608; box-shadow: inset 0 0 10px rgba(0,0,0,.9), 0 0 8px rgba(255,140,0,.12);
@@ -1244,10 +1248,44 @@ function dotMatrixSvg(text, cells) {
     return `<svg class="dm" viewBox="-0.3 -0.3 ${cells * 6 - 0.4} 7.6" preserveAspectRatio="xMidYMid meet" aria-label="${escapeHtml(t.join(''))}"><g class="dm-off">${off}</g><g class="dm-on">${on}</g></svg>`;
 }
 
+// Varianta animata pentru RDS: toate punctele exista mereu, iar la schimbarea textului
+// caracterele se schimba pe rand, unul dupa altul de la stanga la dreapta (fiecare cu un fade scurt).
+const DM_CHAR_STEP_MS = 70;   // pauza dintre caractere: mai mare = schimbare mai lenta, caracter cu caracter
+function dmCells(text, cells) {
+    let t = [...String(text == null ? '' : text).replace(/_/g, ' ')].slice(0, cells);
+    while (t.length < cells) t.push(' ');
+    return t;
+}
+function dotMatrixAnimSvg(text, cells) {
+    const t = dmCells(text, cells);
+    let off = '', on = '';
+    t.forEach((ch, c) => {
+        const g = dmGlyph(ch), x0 = c * 6, delay = `style="transition-delay:${c * DM_CHAR_STEP_MS}ms"`;
+        for (let y = 0; y < 7; y++) for (let x = 0; x < 5; x++) {
+            const xy = `cx="${x0 + x + 0.5}" cy="${y + 0.5}" r="0.42"`;
+            off += `<circle ${xy}/>`;
+            on += `<circle ${xy} ${delay}${(g[y] & (16 >> x)) ? ' class="lit"' : ''}/>`;
+        }
+    });
+    return `<svg class="dm dm-anim" viewBox="-0.3 -0.3 ${cells * 6 - 0.4} 7.6" preserveAspectRatio="xMidYMid meet" aria-label="${escapeHtml(t.join(''))}"><g class="dm-off">${off}</g><g class="dm-on">${on}</g></svg>`;
+}
+function updateDotMatrixAnim(svg, text, cells) {
+    const t = dmCells(text, cells);
+    const dots = svg.querySelectorAll('.dm-on circle');
+    t.forEach((ch, c) => {
+        const g = dmGlyph(ch);
+        for (let y = 0; y < 7; y++) for (let x = 0; x < 5; x++) {
+            const d = dots[c * 35 + y * 5 + x];
+            if (d) d.classList.toggle('lit', !!(g[y] & (16 >> x)));
+        }
+    });
+    svg.setAttribute('aria-label', t.join(''));
+}
+
 // Casuta RDS: numar fix de caractere (8 pentru PS; mai mult pentru PS-urile lungi/scrolling)
 function rdsBoxHtml(frames) {
     const cells = Math.min(24, Math.max(8, ...frames.map(f => getDynamicRDS(f).length)));
-    return `<span class="rds-box" data-frames="${encodeURIComponent(JSON.stringify(frames))}" data-idx="0" data-cells="${cells}">${dotMatrixSvg(getDynamicRDS(frames[0]), cells)}</span>`;
+    return `<span class="rds-box" data-frames="${encodeURIComponent(JSON.stringify(frames))}" data-idx="0" data-cells="${cells}">${dotMatrixAnimSvg(getDynamicRDS(frames[0]), cells)}</span>`;
 }
 
 // ===== Detaliile amplasamentului in panoul din stanga (in stilul maps.fmdx.org) =====
@@ -1655,7 +1693,9 @@ setInterval(() => {
     document.querySelectorAll('.rds-box').forEach(box => {
         let frames = JSON.parse(decodeURIComponent(box.dataset.frames)); let idx = parseInt(box.dataset.idx);
         if (frames.length > 1) { idx = (idx + 1) % frames.length; box.dataset.idx = idx; }
-        if (box.dataset.cells) box.innerHTML = dotMatrixSvg(getDynamicRDS(frames[idx]), Number(box.dataset.cells));
+        const svgAnim = box.querySelector('svg.dm-anim');
+        if (svgAnim) updateDotMatrixAnim(svgAnim, getDynamicRDS(frames[idx]), Number(box.dataset.cells));
+        else if (box.dataset.cells) box.innerHTML = dotMatrixSvg(getDynamicRDS(frames[idx]), Number(box.dataset.cells));
         else box.innerText = `[${getDynamicRDS(frames[idx])}]`;
     });
 }, 2500);
