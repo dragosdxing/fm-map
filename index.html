@@ -168,7 +168,7 @@ hr { border: 0; border-top: 1px solid #555; margin: 10px 0; }
 .log-btn:active { background: #1e7e34; }
 .disabled-log { background: #444 !important; color: #888 !important; border-color: #444 !important; cursor: not-allowed !important; }
 
-/* ===== Ferestre (DX Log, Feedback, Line of Sight) in stilul panoului maps.fmdx.org ===== */
+/* ===== Ferestre (DX Log, Edit QTH, Line of Sight) in stilul panoului maps.fmdx.org ===== */
 .modal-overlay {
     display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
     background: rgba(30, 31, 34, 0.94); color: #e8e6e3; padding: 0 0 8px;
@@ -195,11 +195,6 @@ hr { border: 0; border-top: 1px solid #555; margin: 10px 0; }
 }
 .fmdx-btn:hover, .log-actions button:hover { border-color: #ccc; }
 .fmdx-btn:disabled { color: #777; border-color: #555; cursor: not-allowed; }
-#feedbackText {
-    width: 100%; padding: 6px; border: 1px solid #666; background: #1b1c1e; color: #e8e6e3; border-radius: 2px;
-    font: 13px "DejaVu Sans", Verdana, sans-serif; outline: none; box-sizing: border-box; resize: vertical; margin-bottom: 8px;
-}
-#feedbackText:focus { border-color: #aaa; }
 
 .dist-info-popup { font-size: 12px; color: #aaa; margin-bottom: 8px; display: block; border-bottom: 1px solid #444; padding-bottom: 5px; }
 .receiver-popup .leaflet-popup-content-wrapper {
@@ -353,7 +348,6 @@ hr { border: 0; border-top: 1px solid #555; margin: 10px 0; }
 
         <div id="sb-copyright">
             <a onclick="toggleLogModal()">DX Log</a> &middot;
-            <a onclick="toggleFeedbackModal()">Feedback</a> &middot;
             <a href="https://www.youtube.com/@dragosdxing" target="_blank" rel="noopener noreferrer">YouTube</a> &middot;
             <a href="https://t.me/infofmrou" target="_blank" rel="noopener noreferrer">Telegram</a>
         </div>
@@ -379,20 +373,6 @@ hr { border: 0; border-top: 1px solid #555; margin: 10px 0; }
     <div class="log-actions">
         <button onclick="exportLog()">Export TXT</button>
         <button onclick="clearLog()">Clear log</button>
-    </div>
-</div>
-
-<div id="feedbackModal" class="modal-overlay modal-small">
-    <div class="log-header">
-        <span>Send feedback</span>
-        <span class="close-modal" onclick="closeAllModals()" title="Close">&#x2715;</span>
-    </div>
-    <div class="modal-body">
-        <div style="font-size: 13px; margin-bottom: 8px; line-height: 1.4; text-align: center;">
-            If you found an information error or want to help with an info, write below:
-        </div>
-        <textarea id="feedbackText" rows="5" placeholder="Type your message here..."></textarea>
-        <div style="text-align: center;"><button id="sendFeedbackBtn" class="fmdx-btn" onclick="sendFeedback()">Send</button></div>
     </div>
 </div>
 
@@ -573,7 +553,6 @@ let losData = null;
 
 window.closeAllModals = function() {
     document.getElementById('logModal').style.display = 'none';
-    document.getElementById('feedbackModal').style.display = 'none';
     document.getElementById('losModal').style.display = 'none';
     document.getElementById('qthModal').style.display = 'none';
 };
@@ -759,71 +738,6 @@ window.clearLog = function() {
         localStorage.removeItem('dxLog');
         document.getElementById('logContent').innerText = 'The log has been cleared.';
     }
-};
-
-window.toggleFeedbackModal = function() {
-    closeAllModals();
-    document.getElementById('feedbackModal').style.display = 'block';
-};
-
-window.sendFeedback = function() {
-    let text = document.getElementById('feedbackText').value.trim();
-    if (!text) return alert("Please type a message first.");
-    
-    let now = Date.now();
-    let spamLog = JSON.parse(localStorage.getItem('feedbackSpamLog') || '[]');
-    spamLog = spamLog.filter(time => now - time < 300000); 
-    
-    if (spamLog.length >= 5) {
-        let btn = document.getElementById('sendFeedbackBtn');
-        btn.innerText = "Too many messages, wait 5 min";
-        btn.style.background = "#7a1f1f";
-        btn.style.color = "#fff";
-        btn.disabled = true;
-        setTimeout(() => {
-            btn.innerText = "Send";
-            btn.style.background = "";
-            btn.style.color = "";
-            btn.disabled = false;
-        }, 4000);
-        localStorage.setItem('feedbackSpamLog', JSON.stringify(spamLog));
-        return; 
-    }
-
-    let btn = document.getElementById('sendFeedbackBtn');
-    btn.innerText = "Sending...";
-    btn.disabled = true;
-
-    fetch("https://formsubmit.co/ajax/constantindragos.1042@gmail.com", {
-        method: "POST",
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ _subject: "📻 New FM Map Feedback", message: text })
-    })
-    .then(response => response.json())
-    .then(data => {
-        spamLog.push(Date.now());
-        localStorage.setItem('feedbackSpamLog', JSON.stringify(spamLog));
-        btn.innerText = "Sent";
-        btn.style.background = "#2f5a1e";
-        setTimeout(() => {
-            closeAllModals();
-            btn.innerText = "Send";
-            btn.style.background = "";
-            btn.disabled = false;
-            document.getElementById('feedbackText').value = "";
-        }, 2000);
-    })
-    .catch(error => {
-        btn.innerText = "Error sending";
-        btn.style.background = "#7a1f1f";
-        btn.style.color = "#fff";
-        setTimeout(() => {
-            btn.innerText = "Send";
-            btn.style.background = "";
-            btn.style.color = "";
-            btn.disabled = false;
-        }, 3000);
-    });
 };
 
 // ===== Line of Sight: profil de teren in stilul fmscan.org (TX in stanga, RX in dreapta) =====
