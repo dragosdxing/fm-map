@@ -258,7 +258,6 @@ hr { border: 0; border-top: 1px solid #555; margin: 10px 0; }
     #sidebar:not(.collapsed) #sb-title::after { content: ' \25B4'; }
     #sidebar table.filters td { padding: 3px 2px; }
     #sidebar input[type=text], #sidebar select, #sidebar input[type=submit] { font-size: 14px; }
-    #qthInput { width: 11em !important; }
     #sb-help { display: none !important; }          /* textul de ajutor ocupa prea mult pe telefon */
     #sb-content > hr { display: none; }
     table.list tbody { font-size: 12px; }
@@ -305,19 +304,9 @@ hr { border: 0; border-top: 1px solid #555; margin: 10px 0; }
 
             <table class="filters">
                 <tr>
-                    <td>
-                        <form id="qthForm">
-                            QTH: <input id="qthInput" type="text" autocomplete="off" spellcheck="false" placeholder="45.908324, 27.078730" style="width: 14em;" /> <input type="submit" value="OK" />
-                        </form>
-                        <span id="qth_err"></span>
-                    </td>
-                </tr>
-            </table>
-
-            <table class="filters">
-                <tr>
                     <td><input type="checkbox" id="keepMapChk" /><label for="keepMapChk">Keep position</label></td>
                     <td><input type="checkbox" id="geoChk" /><label for="geoChk">Geolocation</label></td>
+                    <td><input type="submit" value="Edit QTH" onclick="openQthEditor()" /></td>
                 </tr>
             </table>
 
@@ -336,7 +325,7 @@ hr { border: 0; border-top: 1px solid #555; margin: 10px 0; }
             <div id="sb-details" style="display:none"></div>
             <div id="sb-help">
                 <b>Setup your location</b><br />
-                Click on the map with a right mouse button to set your location, drag and drop the marker to change it, or type coordinates / QTH locator above. Right-click the receiver to remove it.<br />
+                Click on the map with a right mouse button to set your location, drag and drop the marker to change it, or press "Edit QTH" to enter coordinates / QTH locator. Right-click the receiver to remove it.<br />
                 <br />
                 <b>Mouse usage</b><br />
                 Left button: show details<br />
@@ -393,6 +382,25 @@ hr { border: 0; border-top: 1px solid #555; margin: 10px 0; }
         </div>
         <textarea id="feedbackText" rows="5" placeholder="Type your message here..."></textarea>
         <div style="text-align: center;"><button id="sendFeedbackBtn" class="fmdx-btn" onclick="sendFeedback()">Send</button></div>
+    </div>
+</div>
+
+<div id="qthModal" class="modal-overlay modal-small">
+    <div class="log-header">
+        <span>Edit QTH</span>
+        <span class="close-modal" onclick="closeAllModals()" title="Close">&#x2715;</span>
+    </div>
+    <div class="modal-body" style="text-align: center;">
+        <form id="qthForm">
+            <div style="font-size: 12px; margin-bottom: 6px; line-height: 1.4;">
+                Coordinates (e.g. 45.908324, 27.078730) or QTH locator (e.g. KN35mv)
+            </div>
+            <input id="qthInput" type="text" autocomplete="off" spellcheck="false" placeholder="45.908324, 27.078730"
+                   style="width: 100%; box-sizing: border-box; background: #1b1c1e; color: #e8e6e3; border: 1px solid #666; border-radius: 2px; font: 14px monospace; padding: 4px 6px;" />
+            <div id="qth_err" style="min-height: 1.3em; margin: 3px 0;"></div>
+            <button type="submit" class="fmdx-btn">OK</button>
+            <button type="button" class="fmdx-btn" onclick="closeAllModals()">Cancel</button>
+        </form>
     </div>
 </div>
 
@@ -556,6 +564,18 @@ window.closeAllModals = function() {
     document.getElementById('logModal').style.display = 'none';
     document.getElementById('feedbackModal').style.display = 'none';
     document.getElementById('losModal').style.display = 'none';
+    document.getElementById('qthModal').style.display = 'none';
+};
+
+window.openQthEditor = function() {
+    closeAllModals();
+    document.getElementById('qth_err').textContent = '';
+    const inp = document.getElementById('qthInput');
+    inp.value = receiverMarker
+        ? receiverMarker.getLatLng().lat.toFixed(6) + ', ' + receiverMarker.getLatLng().lng.toFixed(6)
+        : '';
+    document.getElementById('qthModal').style.display = 'block';
+    inp.focus(); inp.select();
 };
 
 window.toggleSidebar = function(ev) {
@@ -1124,6 +1144,7 @@ document.getElementById('qthForm').addEventListener('submit', function(e) {
     err.textContent = '';
     document.getElementById('geoChk').checked = false;
     document.getElementById('qthInput').blur();
+    closeAllModals();
     setReceiverAt(c[0], c[1]);
     if (!isKeepPosition()) map.panTo(c);
 });
