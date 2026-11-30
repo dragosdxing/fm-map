@@ -106,6 +106,8 @@ table.list thead th { padding: 2px 3px; }
 table.list tbody { font-size: 12px; }
 table.list tbody tr { background: #263320; }
 table.list tbody tr:hover { background: #3a3d42; }
+table.list tbody tr.st-row { cursor: pointer; }
+table.list tbody tr.row-sel, table.list tbody tr.row-sel:hover { background: #5a4a14; box-shadow: inset 3px 0 0 #ffb020; }
 table.list td, table.list th { border: 1px solid #555; padding: 2px 4px; }
 table.list tr td:first-child, table.list tr th:first-child { border-left: 0; }
 table.list tr td:last-child, table.list tr th:last-child { border-right: 0; }
@@ -126,8 +128,6 @@ table.list .rds-cell { text-align: center; padding: 1px 3px; }
 .rds-btn.off img { filter: grayscale(1); opacity: .35; }
 .rds-txt { display: inline-block; font: bold 10px 'Courier New', monospace; color: #ffa500; border: 1px solid #a86a00; border-radius: 3px; padding: 1px 4px; line-height: 1.3; }
 .rds-btn.off .rds-txt { color: #666; border-color: #444; }
-table.list tr.rds-row, table.list tr.rds-row:hover { background: #1a1b1e; }
-table.list tr.rds-row td { text-align: center; padding: 5px 4px; }
 .no-rds { color: #888; font-family: 'Courier New', monospace; }
 .row-actions { display: flex; gap: 6px; justify-content: center; margin-top: 5px; flex-wrap: wrap; }
 .mini-btn { font: 12px "DejaVu Sans", Verdana, sans-serif; padding: 2px 8px; border-radius: 2px; cursor: pointer; border: 1px solid #888; background: #2a2b2e; color: #e8e6e3; }
@@ -1190,6 +1190,8 @@ window.toggleCoverage = function(lat, lng, powerWatts, btnId, imgPath, boundsStr
     let content = "";
     if (btn && btn.dataset.ctx) {
         content = btn.dataset.ctx.toLowerCase();
+    } else if (window._covCtx) {
+        content = window._covCtx.toLowerCase();   // linia postului pe care s-a dat click (ERP)
     } else if (btn && btn.closest('.leaflet-popup-content')) {
         content = btn.closest('.leaflet-popup-content').innerText.toLowerCase();
     }
@@ -1334,20 +1336,35 @@ window.showNotice = function(ev, el) {
 window.showRds = function(ev, el, i) {
     const r = detailRows[i];
     if (!r || !detailSite) return;
-    const covOn = !!activeCoverages[detailSite.latlng.lat + "_" + detailSite.latlng.lng];
+    selectDetailRow(i);
     openPop(ev, el, box => {
-        box.innerHTML =
-            (r.frames.length
-                ? `<span class="rds-box" data-frames="${encodeURIComponent(JSON.stringify(r.frames))}" data-idx="0">[${escapeHtml(getDynamicRDS(r.frames[0]))}]</span>`
-                : `<span class="no-rds">no RDS</span>`) +
-            `<div class="row-actions">
-                <button id="cov_d${i}" class="mini-btn cov${covOn ? ' active-cov' : ''}" data-ctx="${escapeHtml(r.raw)}" onclick="detailAction('coverage', ${i})">${covOn ? 'Hide coverage' : 'Show coverage'}</button>
-                ${receiverMarker
-                    ? `<button class="mini-btn log" onclick="detailAction('log', ${i}, this)">Log station</button>`
-                    : `<button class="mini-btn" disabled>Place receiver to log</button>`}
-            </div>`;
+        box.innerHTML = r.frames.length
+            ? `<span class="rds-box" data-frames="${encodeURIComponent(JSON.stringify(r.frames))}" data-idx="0">[${escapeHtml(getDynamicRDS(r.frames[0]))}]</span>`
+            : `<span class="no-rds">no RDS</span>`;
     }, 'rds-pop');
 };
+
+// Postul ales din tabel (click pe rand): activeaza "Log station" si "Line of sight"
+let selectedRowKey = null;
+function selectDetailRow(i) {
+    const r = detailRows[i];
+    if (!r) return;
+    selectedRowKey = r.raw;
+    document.querySelectorAll('#sb-details tr.st-row').forEach(tr => tr.classList.toggle('row-sel', Number(tr.dataset.i) === i));
+    updateDetailButtons();
+}
+function selectedRowIndex() {
+    return detailRows.findIndex(r => r.raw === selectedRowKey);
+}
+function updateDetailButtons() {
+    const has = selectedRowIndex() >= 0;
+    const rx = !!receiverMarker;
+    const tip = !rx ? 'Place your receiver first' : (!has ? 'Select a station in the table first' : '');
+    ['los_site', 'log_site'].forEach(id => {
+        const b = document.getElementById(id);
+        if (b) { b.disabled = !(has && rx); b.title = tip; }
+    });
+}
 
 function showSiteDetails(layer) {
     const feature = layer.feature;
@@ -1358,7 +1375,10 @@ function showSiteDetails(layer) {
     const lines = feature.properties._lines || [];
     const powerWatts = Math.max(1, Math.round((feature.properties._maxKw || 0.1) * 1000));
     detailSite = { name: feature.properties.name, latlng, powerWatts };
+    const sameSite = selectedSite && detailSite && detailSite.latlng.equals(latlng);
     detailRows = lines.map(parseStationLine);
+    if (!sameSite) selectedRowKey = null;
+    if (detailRows.length === 1) selectedRowKey = detailRows[0].raw;   // un singur post = ales automat
 
     let distTxt = '', distKm = 0;
     if (receiverMarker) {
@@ -1379,7 +1399,7 @@ function showSiteDetails(layer) {
         const erpHtml = r.kw > 0 ? `<a onclick="detailAction('coverage', ${i})" title="Show / hide coverage">${r.kw.toFixed(3)}</a>` : '';
         const hasRds = r.frames.length > 0;
 
-        return `<tr>
+        return `<tr class="st-row${r.raw === selectedRowKey ? ' row-sel' : ''}" data-i="${i}" onclick="selectDetailRow(${i})">
             <td class="${offAir ? 'inactive' : ''}" style="white-space:nowrap">${freqHtml}</td>
             <td class="pol">${r.pol}</td>
             <td>${nameHtml}${n.html}</td>
@@ -1389,9 +1409,9 @@ function showSiteDetails(layer) {
         </tr>`;
     }).join('');
 
-    const losHtml = receiverMarker
-        ? `<button id="los_site" class="mini-btn los" onclick="detailAction('los')">Line of sight</button>`
-        : '';
+    const losHtml =
+        `<button id="los_site" class="mini-btn los" onclick="detailAction('los')" disabled>Line of sight</button> ` +
+        `<button id="log_site" class="mini-btn log" onclick="detailAction('log', selectedRowIndex(), this)" disabled>Log station</button>`;
 
     hidePop();
     document.getElementById('sb-details').innerHTML =
@@ -1410,10 +1430,12 @@ function showSiteDetails(layer) {
     document.getElementById('sb-help').style.display = 'none';
     document.getElementById('sb-details').style.display = 'block';
     document.getElementById('sidebar').classList.remove('collapsed');
+    updateDetailButtons();
 }
 
 function clearSiteDetails() {
     hidePop();
+    selectedRowKey = null;
     selectedSite = null; detailRows = []; detailSite = null;
     const d = document.getElementById('sb-details');
     if (d) { d.innerHTML = ''; d.style.display = 'none'; }
@@ -1440,7 +1462,9 @@ window.detailAction = function(action, i, btn) {
         document.getElementById('searchInput').value = r.name.replace(/\*\*/g, '');
         tune();
     } else if (action === 'coverage' && r) {
-        toggleCoverage(ll.lat, ll.lng, Math.max(1, Math.round(r.kw * 1000)) || detailSite.powerWatts, 'cov_d' + i);
+        window._covCtx = r.raw;
+        toggleCoverage(ll.lat, ll.lng, Math.max(1, Math.round(r.kw * 1000)) || detailSite.powerWatts, null);
+        window._covCtx = null;
     } else if (action === 'log' && r) {
         let distStr = receiverMarker ? Math.round(map.distance(receiverMarker.getLatLng(), ll) / 1000) + "km" : "";
         let pwrStr = r.kw >= 1 ? (+r.kw.toFixed(2)) + "kW" : Math.round(r.kw * 1000) + "W";
