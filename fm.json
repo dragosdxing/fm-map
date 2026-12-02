@@ -233,7 +233,7 @@
       },
       "properties": {
         "name": "Alexandria / Radiocom",
-        "description": "88.1 v Radio Vocea Speranței [E2F8] - 200W [__RVS___][Radio___][Vocea___][Sperante][perantei][__RVS___][88.1_MHz]\n89.7 h RR.Cultural [EE01] - 10kW [CULTURAL]\n91.8 h RR.Actualități [EE00] - 10kW [RRACTUAL]\n95.0 v Pro FM [E029] - 200W [PRO_FM__][95.0_FM_]\n100.3 v Radio Galaxy [5005] - 200W [GALAXYFM]\n103.3 v Realitatea FM [E132] - 500W [REAL_FM_][103.3MHz]\n106.9 v Itsy Bitsy FM [E3C8] - 400W [_ITSY___][_BITSY__]"
+        "description": "88.1 v Radio Vocea Speranței [E2F8] - 200W [__RVS___][Radio___][Vocea___][Sperante][perantei][__RVS___][88.1_MHz]\n89.7 h RR.Cultural [EE01] - 10kW [CULTURAL]\n91.8 h RR.Actualități [EE00] - 10kW [RRACTUAL]\n95.0 v Pro FM [E029] - 200W [PRO_FM__][95.0_FM_] (**OFF AIR**)\n100.3 v Radio Galaxy [5005] - 200W [GALAXYFM]\n103.3 v Realitatea FM [E132] - 500W [REAL_FM_][103.3MHz]\n106.9 v Itsy Bitsy FM [E3C8] - 400W [_ITSY___][_BITSY__]"
       },
       "id": "A2Njg"
     },
