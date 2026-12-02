@@ -1209,6 +1209,21 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
+          25.71,
+          44.88
+        ]
+      },
+      "properties": {
+        "name": "Bucșani",
+        "description": "104.5 v Itsy Bitsy FM [E3C8] - 2kW [ITSY____] [BITSY___]"
+      },
+      "id": "8DHBH"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
           26.083372,
           44.452627
         ]
@@ -5632,7 +5647,7 @@
       },
       "properties": {
         "name": "Târgoviște / Mănăstirea Dealu",
-        "description": "88.1 v Radio MDI [E00B] - 100W [MDI_FM__][88,1_FM_][ASA_CUM_][__ITI___][_PLACE__]\n88.7 v Radio Guerrilla [E0D8] - 100W [Guerrila]\n89.2 v Național FM [9250] - 200W [National] (**NO AUDIO**)\n90.5 v Radio Vocea Evangheliei [EFFF] - 300W [RVE_Tgv_]\n92.8 v Fresh FM [E280] - 200W [FRESHFM_][92.8_FM_][07454500][21______]\n104.5 v Itsy Bitsy FM [E3C8] - 2kW [ITSY____] [BITSY___]"
+        "description": "88.1 v Radio MDI [E00B] - 100W [MDI_FM__][88,1_FM_][ASA_CUM_][__ITI___][_PLACE__]\n88.7 v Radio Guerrilla [E0D8] - 100W [Guerrila]\n89.2 v Național FM [9250] - 200W [National] (**NO AUDIO**)\n90.5 v Radio Vocea Evangheliei [EFFF] - 300W [RVE_Tgv_]\n92.8 v Fresh FM [E280] - 200W [FRESHFM_][92.8_FM_][07454500][21______]"
       },
       "id": "Y1NjQ"
     },
