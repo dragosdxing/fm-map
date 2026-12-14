@@ -42,7 +42,7 @@
       },
       "properties": {
         "name": "Adjud / Poiana",
-        "description": "91.5 v Radio Vocea Speranței [E2F8] - 2kW [__RVS___][RVS_91.5][91.5_FM]\n94.4 v Virgin Radio [E05F] - 2kW [VIRGIN_][94.4_FM_]",
+        "description": "91.5 v Radio Vocea Speranței [E2F8] - 2kW [__RVS___][RVS_91.5][91.5_FM]\n94.4 v Virgin Radio (soon Radio 21) [E05F] - 2kW [________][94.4_FM_]",
         "_umap_options": {
           "showLabel": null,
           "color": "Black",
@@ -113,7 +113,7 @@
       },
       "properties": {
         "name": "Alba Iulia / Bd 1 Dec 1918",
-        "description": "89.6 v Radio Reîntregirea [E021] - 200W [REINTRE-][GIREA___][+ARHIEP+][ORTODOXA][_+ALBA+_][89,6_FM_]\n97.1 v Europa FM [E299] - 800W [EUROPAFM][__97.1__]\n97.7 v Virgin Radio [E05F] - 1kW [_VIRGIN_][_97.7_FM]\n99.1 v Radio Vocea Speranței [E2F8] - 200W [__RVS___][RVS_99.1][99.1_FM_]\n102.3 v EBS Radio [826E] - 100W [EBSRadio]"
+        "description": "89.6 v Radio Reîntregirea [E021] - 200W [REINTRE-][GIREA___][+ARHIEP+][ORTODOXA][_+ALBA+_][89,6_FM_]\n97.1 v Europa FM [E299] - 800W [EUROPAFM][__97.1__]\n97.7 v Virgin Radio (soon Radio 21) [E05F] - 1kW [________][_97.7_FM]\n99.1 v Radio Vocea Speranței [E2F8] - 200W [__RVS___][RVS_99.1][99.1_FM_]\n102.3 v EBS Radio [826E] - 100W [EBSRadio]"
       },
       "id": "gzNzI"
     },
@@ -263,7 +263,7 @@
       },
       "properties": {
         "name": "Arad / Hotel Continental",
-        "description": "89.3 v Europa FM [E299] - 5kW [EUROPAFM][_89,3___]\n94.2 v Radio Trinitas [E24D] - 400W [TRINITAS][94,20MHZ]\n99.8 v Virgin Radio [E05F] - 100W [_VIRGIN_][_99.8_FM]\n102.0 v Alt FM [1234] - 100W [_ALT_FM_]\n102.9 h Radio Timișoara [EE11] - 2kW [RTm102,9]"
+        "description": "89.3 v Europa FM [E299] - 5kW [EUROPAFM][_89,3___]\n94.2 v Radio Trinitas [E24D] - 400W [TRINITAS][94,20MHZ]\n99.8 v Virgin Radio (soon Radio 21) [E05F] - 100W [________][_99.8_FM]\n102.0 v Alt FM [1234] - 100W [_ALT_FM_]\n102.9 h Radio Timișoara [EE11] - 2kW [RTm102,9]"
       },
       "id": "YyNzc"
     },
@@ -434,7 +434,7 @@
       },
       "properties": {
         "name": "Bacău / Turn",
-        "description": "90.6 v Vibe FM [E222] - 1kW [TMRWLAND]\n91.8 h Digi FM [E059] - 10kW [Digi_FM_][91,8_FM_]\n94.0 v Jurnal FM [EFFF] - 1kW [__RVE___]\n98.8 h RR.Actualități [EE00] - 10kW [RRACTUAL]\n101.8 h RR.Cultural [EE01] - 10kW [CULTURAL]\n104.2 v Europa FM [E299] - 5kW [EUROPAFM][_104.2__]\n105.4 v Virgin Radio [E05F] - 500W [_VIRGIN_][105.4_FM]\n107.0 v Ercis FM [E111] - 500W [ERCIS_FM][107_Mhz_]\n107.8 v Pro FM [E029] - 5kW [PRO_FM__][107.8_FM]",
+        "description": "90.6 v Vibe FM [E222] - 1kW [TMRWLAND]\n91.8 h Digi FM [E059] - 10kW [Digi_FM_][91,8_FM_]\n94.0 v Jurnal FM [EFFF] - 1kW [__RVE___]\n98.8 h RR.Actualități [EE00] - 10kW [RRACTUAL]\n101.8 h RR.Cultural [EE01] - 10kW [CULTURAL]\n104.2 v Europa FM [E299] - 5kW [EUROPAFM][_104.2__]\n105.4 v Virgin Radio (soon Radio 21) [E05F] - 500W [________][105.4_FM]\n107.0 v Ercis FM [E111] - 500W [ERCIS_FM][107_Mhz_]\n107.8 v Pro FM [E029] - 5kW [PRO_FM__][107.8_FM]",
         "_umap_options": {
           "color": "Black",
           "iconClass": "Drop",
@@ -455,7 +455,7 @@
       },
       "properties": {
         "name": "Baia Mare / Ardusat",
-        "description": "90.5 v Europa FM [E299] - 5kW [EUROPAFM][__90.5__]\n92.1 v Virgin Radio [E05F] - 200W [_VIRGIN_][92,1_FM_]"
+        "description": "90.5 v Europa FM [E299] - 5kW [EUROPAFM][__90.5__]\n92.1 v Virgin Radio (soon Radio 21) [E05F] - 200W [________][92,1_FM_]"
       },
       "id": "I2MTc"
     },
@@ -762,7 +762,7 @@
       },
       "properties": {
         "name": "Bistrița / Aerodrom",
-        "description": "90.0 v Europa FM [E299] - 5kW [EUROPAFM][__90.0__]\n97.3 v Radio Impuls [E0D6] - 300W [_IMPULS_][97,3_FM_]\n103.2 v Virgin Radio [E05F] - 500W [_VIRGIN][103.2_FM]"
+        "description": "90.0 v Europa FM [E299] - 5kW [EUROPAFM][__90.0__]\n97.3 v Radio Impuls [E0D6] - 300W [_IMPULS_][97,3_FM_]\n103.2 v Virgin Radio (soon Radio 21) [E05F] - 500W [________][103.2_FM]"
       },
       "id": "kxODQ"
     },
@@ -903,7 +903,7 @@
       },
       "properties": {
         "name": "Botoșani / Calea Națională",
-        "description": "88.2 v Europa FM [E299] - 5kW [EUROPAFM][_88.2__]\n104.2 v Virgin Radio [E05F] - 500W [VIRGIN__][104.2_FM]",
+        "description": "88.2 v Europa FM [E299] - 5kW [EUROPAFM][_88.2__]\n104.2 v Virgin Radio (soon Radio 21) [E05F] - 500W [________][104.2_FM]",
         "_umap_options": {
           "color": "Black",
           "iconClass": "Drop",
@@ -1160,7 +1160,7 @@
         "type": "Point"
       },
       "properties": {
-        "description": "87.8 v Radio Brașov [E401] - 100W [_RADIO__][_BRASOV_][_87,8MHz]\n89.2 v Europa FM [E299] - 1kW [EUROPAFM][__89.2__]\n89.9 v Pro FM [E029] - 200W [PRO_FM__][89.9FM__]\n92.5 v Virgin Radio [E05F] - 500W [VIRGIN__][92.5_FM_]\n93.3 v Radio România Brașov [EE21] - 200W [RRBrasov]\n93.8 v Super FM [E050] - 500W [SUPER_FM][93,8MHz_]\n98.2 v Jurnal FM [F255] - 800W [JurnalFM]\n100.7 h Digi FM [E059] - 1kW [Digi_FM_][100,7_FM]\n102.5 h RR.Actualități [EE00] - 2kW [RRACTUAL]\n105.0 h RR.Cultural [EE01] - 2kW [CULTURAL]",
+        "description": "87.8 v Radio Brașov [E401] - 100W [_RADIO__][_BRASOV_][_87,8MHz]\n89.2 v Europa FM [E299] - 1kW [EUROPAFM][__89.2__]\n89.9 v Pro FM [E029] - 200W [PRO_FM__][89.9FM__]\n92.5 v Virgin Radio (soon Radio 21) [E05F] - 500W [________][92.5_FM_]\n93.3 v Radio România Brașov [EE21] - 200W [RRBrasov]\n93.8 v Super FM [E050] - 500W [SUPER_FM][93,8MHz_]\n98.2 v Jurnal FM [F255] - 800W [JurnalFM]\n100.7 h Digi FM [E059] - 1kW [Digi_FM_][100,7_FM]\n102.5 h RR.Actualități [EE00] - 2kW [RRACTUAL]\n105.0 h RR.Cultural [EE01] - 2kW [CULTURAL]",
         "name": "Brașov / Tâmpa-Restaurant Panoramic",
         "_umap_options": {
           "iconUrl": "https://i.ibb.co/TtThCNR/antenna.png"
@@ -1230,7 +1230,7 @@
       },
       "properties": {
         "name": "București / BRD Tower",
-        "description": "90.2 v Nostalgia Radio [E132] - 6kW [NOSTALGI]\n92.1 v Vibe FM [E222] - 2kW [_VIBE_FM][_92.1_FM]\n100.2 v Virgin Radio [E05F] - 3kW [________]\n106.7 v Europa FM [E299] - 5kW [EUROPAFM][_106.7__]\n107.3 v Euronews Radio [E0DF] - 3kW [EURONEWS]",
+        "description": "90.2 v Nostalgia Radio [E132] - 6kW [NOSTALGI]\n92.1 v Vibe FM [E222] - 2kW [_VIBE_FM][_92.1_FM]\n100.2 v Virgin Radio (soon Radio 21) [E05F] - 3kW [________]\n106.7 v Europa FM [E299] - 5kW [EUROPAFM][_106.7__]\n107.3 v Euronews Radio [E0DF] - 3kW [EURONEWS]",
         "_umap_options": {
           "iconUrl": "https://i.ibb.co/TtThCNR/antenna.png"
         }
@@ -1530,7 +1530,7 @@
       },
       "properties": {
         "name": "Buzău / Dealul Istrița",
-        "description": "87.9 v Buzz FM [5380] - 200W [BUZZ_FM_][87.9_MHz][softROCK]\n89.7 v Radio Vocea Speranței [E2F8] - 500W [__RVS___]\n91.3 h Kiss FM [515A] - 30kW [KISS_FM_] [91.3_FM_]\n92.5 v Radio ZU [E2AA] - 5kW [RADIO_ZU][_92.5_FM]\n96.7 v Radio Impuls [E0D8] - 1kW [_IMPULS_]\n98.7 v Virgin Radio [E05F] - 2kW [VIRGIN__][98.7_FM_]\n103.7 h RR.Cultural [EE01] - 30kW [CULTURAL]\n107.0 h RR.Actualități [EE00] - 30kW [RRACTUAL]"
+        "description": "87.9 v Buzz FM [5380] - 200W [BUZZ_FM_][87.9_MHz][softROCK]\n89.7 v Radio Vocea Speranței [E2F8] - 500W [__RVS___]\n91.3 h Kiss FM [515A] - 30kW [KISS_FM_] [91.3_FM_]\n92.5 v Radio ZU [E2AA] - 5kW [RADIO_ZU][_92.5_FM]\n96.7 v Radio Impuls [E0D8] - 1kW [_IMPULS_]\n98.7 v Virgin Radio (soon Radio 21) [E05F] - 2kW [________][98.7_FM_]\n103.7 h RR.Cultural [EE01] - 30kW [CULTURAL]\n107.0 h RR.Actualități [EE00] - 30kW [RRACTUAL]"
       },
       "id": "M0NDI"
     },
@@ -1793,7 +1793,7 @@
       },
       "properties": {
         "name": "Caransebeș / Dealul de Vest",
-        "description": "93.8 v Kiss FM [515A] - 200W [KISS_FM_][_93,8___]\n98.6 v Radio Galaxy [E068] - 300W [GALAXYFM]\n99.1 v Virgin Radio - 100W (**IN PLAN**)\n99.9 v Radio Trinitas [E24D] - 300W [TRINITAS][99.9_MHz]"
+        "description": "93.8 v Kiss FM [515A] - 200W [KISS_FM_][_93,8___]\n98.6 v Radio Galaxy [E068] - 300W [GALAXYFM]\n99.1 v Virgin Radio (soon Radio 21) - 100W (**IN PLAN**)\n99.9 v Radio Trinitas [E24D] - 300W [TRINITAS][99.9_MHz]"
       },
       "id": "Q2Nzc"
     },
@@ -1933,7 +1933,7 @@
       },
       "properties": {
         "name": "Cluj Napoca / SNR Feleacu",
-        "description": "88.8 h RR.Actualități [EE00] - 30kW [RRACTUAL]\n89.4 v Magic FM [E210] - 400W [MAGIC_FM]\n91.0 v Radio Renașterea [E388] - 500W [RENASTE_]\n91.7 h RFI România [E22C] - 30kW [__RFI___][_ROMANIA][rfi.ro__]\n92.8 v Radio Dor FM - 50W (**IN PLAN**)\n93.2 v Virgin Radio [E05F] - 1kW [_VIRGIN_][_93.2_FM]\n93.8 v Radio Someș [E34D] - 1kW [SOMES___]\n95.6 h Radio Cluj [EE03] - 30kW [R_CLUJFM]\n98.8 v Koloszvari Radio [EE04] - 6kW [KVRRADIO]\n99.8 v Pro FM [no PI] - 2kW [no RDS]\n101.0 h RR.Cultural [EE01] - 30kW [CULTURAL]\n101.5 v Radio Impuls [E0D6] - 1kW [_IMPULS_]\n104.5 h Digi FM [E059] - 30kW [Digi_FM_][104,5_FM]\n106.6 v Europa FM [E299] - 5kW [EUROPAFM][_106.6__]\n107.3 v Itsy Bitsy FM [E3C8] - 200W [ITSY____][BITSY___]"
+        "description": "88.8 h RR.Actualități [EE00] - 30kW [RRACTUAL]\n89.4 v Magic FM [E210] - 400W [MAGIC_FM]\n91.0 v Radio Renașterea [E388] - 500W [RENASTE_]\n91.7 h RFI România [E22C] - 30kW [__RFI___][_ROMANIA][rfi.ro__]\n92.8 v Radio Dor FM - 50W (**IN PLAN**)\n93.2 v Virgin Radio (soon Radio 21) [E05F] - 1kW [________][_93.2_FM]\n93.8 v Radio Someș [E34D] - 1kW [SOMES___]\n95.6 h Radio Cluj [EE03] - 30kW [R_CLUJFM]\n98.8 v Koloszvari Radio [EE04] - 6kW [KVRRADIO]\n99.8 v Pro FM [no PI] - 2kW [no RDS]\n101.0 h RR.Cultural [EE01] - 30kW [CULTURAL]\n101.5 v Radio Impuls [E0D6] - 1kW [_IMPULS_]\n104.5 h Digi FM [E059] - 30kW [Digi_FM_][104,5_FM]\n106.6 v Europa FM [E299] - 5kW [EUROPAFM][_106.6__]\n107.3 v Itsy Bitsy FM [E3C8] - 200W [ITSY____][BITSY___]"
       },
       "id": "Q4NDY"
     },
@@ -2034,7 +2034,7 @@
       },
       "properties": {
         "name": "Comănești / Str.Viei",
-        "description": "91.6 v Virgin Radio [E05F] - 200W [VIRGIN__][_91.6_FM]\n106.3 v Europa FM [E299] - 5kW [EUROPAFM][_106.3__]"
+        "description": "91.6 v Virgin Radio (soon Radio 21) [E05F] - 200W [________][_91.6_FM]\n106.3 v Europa FM [E299] - 5kW [EUROPAFM][_106.3__]"
       },
       "id": "A4NDM"
     },
@@ -2112,7 +2112,7 @@
       },
       "properties": {
         "name": "Constanța / CET",
-        "description": "88.5 v Virgin Radio [E05F] - 2kW [__VIRGIN][_88.5_FM][_VIRGIN_][88.5_FM_]\n106.1 v Europa FM [E299] - 5kW [EUROPAFM][_106.1__]",
+        "description": "88.5 v Virgin Radio (soon Radio 21) [E05F] - 2kW [________][_88.5_FM][________][88.5_FM_]\n106.1 v Europa FM [E299] - 5kW [EUROPAFM][_106.1__]",
         "_umap_options": {
           "color": "Black",
           "iconClass": "Drop",
@@ -2567,7 +2567,7 @@
       },
       "properties": {
         "name": "Deva / Turn Telekom Dealul Nucet",
-        "description": "89.3 v Radio ZU [E2AA] - 200W [RADIO_ZU][89,3_FM_]\n93.5 v M1 FM - 200W (**IN PLAN**)\n95.5 v Radio Galaxy [E068] - 50W [GALAXYFM]\n96.3 v Radio Vocea Speranței [E2F8] - 200W [RVS_96.3][__RVS___][96.3_FM_]\n96.9 v Alt FM - 50W [ALT_FM__]\n98.8 v Sport Total FM [FFFF] - 200W [SPT_98.8] \n102.6 v Virgin Radio [E05F] - 200W [_VIRGIN_][102.6FM_][__VIRGIN][_102.6FM]\n107.7 v Europa FM [E299] - 5kW [EUROPAFM][__107.7_]"
+        "description": "89.3 v Radio ZU [E2AA] - 200W [RADIO_ZU][89,3_FM_]\n93.5 v M1 FM - 200W (**IN PLAN**)\n95.5 v Radio Galaxy [E068] - 50W [GALAXYFM]\n96.3 v Radio Vocea Speranței [E2F8] - 200W [RVS_96.3][__RVS___][96.3_FM_]\n96.9 v Alt FM - 50W [ALT_FM__]\n98.8 v Sport Total FM [FFFF] - 200W [SPT_98.8] \n102.6 v Virgin Radio (soon Radio 21) [E05F] - 200W [________][102.6FM_][________][_102.6FM]\n107.7 v Europa FM [E299] - 5kW [EUROPAFM][__107.7_]"
       },
       "id": "k4MjI"
     },
@@ -3251,7 +3251,7 @@
       },
       "properties": {
         "name": "Iași / Dealul Păun",
-        "description": "88.4 v Activ FM [E20B] - 1kW [Activ_FM]\n91.1 v Magic FM [E210] - 1kW [MAGIC_FM][__91.1__]\n91.9 v Kiss FM [515A] - 1kW [KISS_FM_][__91.9__]\n92.7 v Radio Trinitas [E080] - 2kW [Trinitas][92,70MHz]\n94.9 v Radio Hit [E094] - 500W [ASCULTA_][HIT_____][94,9_FM_][IA'SI___]\n97.9 v RFI România - 200W [RFI_____]\n100.4 v Itsy Bitsy FM [E3C8] - 400W [ITSY____][BITSY___]\n101.6 v Virgin Radio [E05F] - 500W [_VIRGIN_][101.6_FM]\n106.5 v Europa FM [E299] - 5kW [EUROPAFM][_106.5__]",
+        "description": "88.4 v Activ FM [E20B] - 1kW [Activ_FM]\n91.1 v Magic FM [E210] - 1kW [MAGIC_FM][__91.1__]\n91.9 v Kiss FM [515A] - 1kW [KISS_FM_][__91.9__]\n92.7 v Radio Trinitas [E080] - 2kW [Trinitas][92,70MHz]\n94.9 v Radio Hit [E094] - 500W [ASCULTA_][HIT_____][94,9_FM_][IA'SI___]\n97.9 v RFI România - 200W [RFI_____]\n100.4 v Itsy Bitsy FM [E3C8] - 400W [ITSY____][BITSY___]\n101.6 v Virgin Radio (soon Radio 21) [E05F] - 500W [________][101.6_FM]\n106.5 v Europa FM [E299] - 5kW [EUROPAFM][_106.5__]",
         "_umap_options": {
           "color": "Black",
           "iconClass": "Drop",
@@ -3803,7 +3803,7 @@
       },
       "properties": {
         "name": "Negrești Oaș",
-        "description": "96.0 v Virgin Radio [E05F] - 1kW [VIRGIN__][96.0_FM_]\n98.0 h Radio Vocea Speranței [E2F8] - 2kW [__RVS___][RVS_98FM][98.00_FM]"
+        "description": "96.0 v Virgin Radio (soon Radio 21) [E05F] - 1kW [________][96.0_FM_]\n98.0 h Radio Vocea Speranței [E2F8] - 2kW [__RVS___][RVS_98FM][98.00_FM]"
       },
       "id": "AwOTg"
     },
@@ -4058,7 +4058,7 @@
         ]
       },
       "properties": {
-        "description": "90.1 v Radio M Plus [10FF] - 200W [Mplus_FM][Pascani_]\n91.4 v Virgin Radio [E05F] - 200W [VIRGIN__][91.4_FM_]\n103.9 v Viva FM [E558] - 100W [VIVA_FM_][103,9_FM]",
+        "description": "90.1 v Radio M Plus [10FF] - 200W [Mplus_FM][Pascani_]\n91.4 v Virgin Radio (soon Radio 21) [E05F] - 200W [________][91.4_FM_]\n103.9 v Viva FM [E558] - 100W [VIVA_FM_][103,9_FM]",
         "name": "Pașcani / Hotel Central"
       },
       "id": "UwOTQ"
@@ -4124,7 +4124,7 @@
       },
       "properties": {
         "name": "Petroșani / Str.General Dragalina",
-        "description": "89.2 v Virgin Radio [E05F] - 400W [VIRGIN__][89.2_FM_]\n92.1 v Europa FM [E299] - 5kW [EUROPAFM][_92,1___]\n96.0 v Radio Vocea Speranței [E2F8] - 200W [__RVS___]"
+        "description": "89.2 v Virgin Radio (soon Radio 21) [E05F] - 400W [________][89.2_FM_]\n92.1 v Europa FM [E299] - 5kW [EUROPAFM][_92,1___]\n96.0 v Radio Vocea Speranței [E2F8] - 200W [__RVS___]"
       },
       "id": "YyNDI"
     },
@@ -4154,7 +4154,7 @@
       },
       "properties": {
         "name": "Piatra Neamț / Pietricica",
-        "description": "88.1 v Kiss FM [515A] - 1kW [_KISS_FM][__88.1__]\n88.6 v Radio M Plus [10FF] - 200W [Mplus_FM]\n89.3 v Radio ZU [E2AA] - 2kW [RADIO_ZU][89.3_FM_]\n91.2 v Radio Trinitas [E24D] - 400W [TRINITAS][91,20MHz]\n100.3 h RR.Cultural [EE01] - 5kW [CULTURAL]\n100.7 v Național FM [9250] - 200W [National]\n102.3 v Radio Impuls [9670] - 100W [__BOOM__][102,3_FM]\n103.6 h RR.Actualități [EE00] - 5kW [RRACTUAL]\n105.1 v Europa FM [E299] - 5kW [EUROPAFM][_105.1__]\n105.9 v Virgin Radio [E50F] - 100W [VIRGIN__][105.9_FM]\n107.2 v Radio Unu [9595] - 100W [Radio1FM]"
+        "description": "88.1 v Kiss FM [515A] - 1kW [_KISS_FM][__88.1__]\n88.6 v Radio M Plus [10FF] - 200W [Mplus_FM]\n89.3 v Radio ZU [E2AA] - 2kW [RADIO_ZU][89.3_FM_]\n91.2 v Radio Trinitas [E24D] - 400W [TRINITAS][91,20MHz]\n100.3 h RR.Cultural [EE01] - 5kW [CULTURAL]\n100.7 v Național FM [9250] - 200W [National]\n102.3 v Radio Impuls [9670] - 100W [__BOOM__][102,3_FM]\n103.6 h RR.Actualități [EE00] - 5kW [RRACTUAL]\n105.1 v Europa FM [E299] - 5kW [EUROPAFM][_105.1__]\n105.9 v Virgin Radio (soon Radio 21) [E50F] - 100W [________][105.9_FM]\n107.2 v Radio Unu [9595] - 100W [Radio1FM]"
       },
       "id": "MxMjQ"
     },
@@ -4471,7 +4471,7 @@
       },
       "properties": {
         "name": "Râmnicu Vâlcea / Cozia",
-        "description": "88.6 v Itsy Bitsy FM [E2C8] - 100W [ITSY____][BITSY___]\n91.5 v Virgin Radio [E05F] - 5kW [VIRGIN__][91.5_FM_]\n93.6 v Radio Trinitas [E24D] - 6kW [TRINITAS][93,6MHz_]\n94.3 v Digi FM [E059] - 10kW [DIGI_FM_][94,3_FM_]\n96.4 v Radio Galaxy [E068] - 7kW [GALAXYFM]\n97.0 v Sweet FM [000E] - 500W [Sweet_FM][_Pitesti][__PURE__][DANCE___][97.0_FM_][Sweet_FM][_Valcea_]\n99.2 h Kiss FM [515A] - 30kW [KISS_FM_][__99.2__]\n102.5 h RR.Cultural [EE01] - 30kW [CULTURAL]\n103.4 h RR.Actualități [EE00] - 30kW [RRACTUAL]"
+        "description": "88.6 v Itsy Bitsy FM [E2C8] - 100W [ITSY____][BITSY___]\n91.5 v Virgin Radio (soon Radio 21) [E05F] - 5kW [________][91.5_FM_]\n93.6 v Radio Trinitas [E24D] - 6kW [TRINITAS][93,6MHz_]\n94.3 v Digi FM [E059] - 10kW [DIGI_FM_][94,3_FM_]\n96.4 v Radio Galaxy [E068] - 7kW [GALAXYFM]\n97.0 v Sweet FM [000E] - 500W [Sweet_FM][_Pitesti][__PURE__][DANCE___][97.0_FM_][Sweet_FM][_Valcea_]\n99.2 h Kiss FM [515A] - 30kW [KISS_FM_][__99.2__]\n102.5 h RR.Cultural [EE01] - 30kW [CULTURAL]\n103.4 h RR.Actualități [EE00] - 30kW [RRACTUAL]"
       },
       "id": "tZWQz"
     },
@@ -4567,7 +4567,7 @@
       },
       "properties": {
         "name": "Resița / Dealul Ciorii",
-        "description": "87.9 v Itsy Bitsy FM [E3C8] - 200W [_ITSY___][_BITSY__]\n89.0 v Pro FM [E029] - 200W [PRO_FM__][89.0_FM_]\n89.9 v Radio Guerrilla [1248] - 100W [GUERILLA][_89,9FM_]\n94.8 v Virgin Radio [E05F] - 200W [_VIRGIN_][94.8_FM_]\n97.1 v Kiss FM [515A] - 200W [KISS_FM_][_97.1___]\n100.3 v Radio Galaxy [E068] - 200W [GALAXYFM]\n107.5 v Europa FM [E299] - 5kW [EUROPAFM][_107.5__]"
+        "description": "87.9 v Itsy Bitsy FM [E3C8] - 200W [_ITSY___][_BITSY__]\n89.0 v Pro FM [E029] - 200W [PRO_FM__][89.0_FM_]\n89.9 v Radio Guerrilla [1248] - 100W [GUERILLA][_89,9FM_]\n94.8 v Virgin Radio (soon Radio 21) [E05F] - 200W [________][94.8_FM_]\n97.1 v Kiss FM [515A] - 200W [KISS_FM_][_97.1___]\n100.3 v Radio Galaxy [E068] - 200W [GALAXYFM]\n107.5 v Europa FM [E299] - 5kW [EUROPAFM][_107.5__]"
       },
       "id": "k1MTA"
     },
@@ -4985,7 +4985,7 @@
       },
       "properties": {
         "name": "Sibiu / Dealul Gușteriței",
-        "description": "87.8 v Național FM [9250] - 100W [National]\n88.4 v Radio Impuls [E06D] - 200W [IMPULS__][88.4_FM_]\n89.0 v RFI România [EEEE] - 200W [RFI_____]\n89.4 v Radio Vocea Evangheliei [EFFF] - 400W [RVE_SB__]\n91.1 v Radio Sibiu [E077] - 100W [SIBIU_FM][91,1MHZ_]\n93.3 v Radio Trinitas [E24D] - 400W [TRINITAS][93,30MHZ]\n97.5 v Itsy Bitsy FM [E3C8] - 300W [ITSY____][BITSY___]\n105.4 v Virgin Radio [E05F] - 400W [_VIRGIN_][105.4_FM]"
+        "description": "87.8 v Național FM [9250] - 100W [National]\n88.4 v Radio Impuls [E06D] - 200W [IMPULS__][88.4_FM_]\n89.0 v RFI România [EEEE] - 200W [RFI_____]\n89.4 v Radio Vocea Evangheliei [EFFF] - 400W [RVE_SB__]\n91.1 v Radio Sibiu [E077] - 100W [SIBIU_FM][91,1MHZ_]\n93.3 v Radio Trinitas [E24D] - 400W [TRINITAS][93,30MHZ]\n97.5 v Itsy Bitsy FM [E3C8] - 300W [ITSY____][BITSY___]\n105.4 v Virgin Radio (soon Radio 21) [E05F] - 400W [________][105.4_FM]"
       },
       "id": "I3NzI"
     },
@@ -5508,7 +5508,7 @@
       },
       "properties": {
         "name": "Suceava / Mihoveni",
-        "description": "88.6 v Pro FM [E029] - 2kW [PRO_FM__][88,6_FM_]\n97.1 h Virgin Radio [E05F] - 10kW [_VIRGIN_][_97.1_FM]\n99.6 h RR.Actualități [EE00] - 30kW [RRACTUAL]\n101.6 h RR.Cultural [EE01] - 30kW [CULTURAL]\n103.4 h Digi FM [E059] - 30kW [Digi_FM_][103,4_FM]\n105.5 v Europa FM [E299] - 10kW [EUROPAFM][_105.5__]\n106.9 v Trinitas [E24D] - 200W [TRINITAS][106,9MHz]",
+        "description": "88.6 v Pro FM [E029] - 2kW [PRO_FM__][88,6_FM_]\n97.1 h Virgin Radio (soon Radio 21) [E05F] - 10kW [________][_97.1_FM]\n99.6 h RR.Actualități [EE00] - 30kW [RRACTUAL]\n101.6 h RR.Cultural [EE01] - 30kW [CULTURAL]\n103.4 h Digi FM [E059] - 30kW [Digi_FM_][103,4_FM]\n105.5 v Europa FM [E299] - 10kW [EUROPAFM][_105.5__]\n106.9 v Trinitas [E24D] - 200W [TRINITAS][106,9MHz]",
         "_umap_options": {
           "color": "Black",
           "iconClass": "Drop",
@@ -5748,7 +5748,7 @@
       },
       "properties": {
         "name": "Târgu Jiu / Hotel Gorj",
-        "description": "88.9 v Virgin Radio [E05F] - 100W [VIRGIN__][88,9_FM_]\n91.2 v Magic FM [E210] - 200W [MAGIC_FM][__91.2__]\n91.8 v Radio Omega [E157] - 300W [RADIO___][OMEGA___][HITURI__][100%____][91,8_FM_]\n92.3 v Radio Sud FM [1F1F] - 300W [SUD_FM__][_92,3FM_]\n97.3 v Radio ZU [E2AA] - 200W [Radio_ZU][97.3_FM_]\n97.9 v Radio Târgu Jiu [5158] - 300W [RADIO___][TG_JIU__][97,9_FM_]\n102.2 v Național FM [9250] - 100W [National]"
+        "description": "88.9 v Virgin Radio (soon Radio 21) [E05F] - 100W [________][88,9_FM_]\n91.2 v Magic FM [E210] - 200W [MAGIC_FM][__91.2__]\n91.8 v Radio Omega [E157] - 300W [RADIO___][OMEGA___][HITURI__][100%____][91,8_FM_]\n92.3 v Radio Sud FM [1F1F] - 300W [SUD_FM__][_92,3FM_]\n97.3 v Radio ZU [E2AA] - 200W [Radio_ZU][97.3_FM_]\n97.9 v Radio Târgu Jiu [5158] - 300W [RADIO___][TG_JIU__][97,9_FM_]\n102.2 v Național FM [9250] - 100W [National]"
       },
       "id": "g5NzE"
     },
@@ -5778,7 +5778,7 @@
       },
       "properties": {
         "name": "Târgu Mureș / Platou Cornești",
-        "description": "89.1 h Digi FM [E059] - 10kW [Digi_FM_][89,1_FM_]\n90.7 v Europa FM [E299] - 4kW [EUROPAFM][_90.7___]\n92.7 v Virgin Radio [E05F] - 2kW [VIRGIN__][92.7_FM_]\n93.6 h RR.Actualități [EE00] - 10kW [RRACTUAL]\n96.0 v Marosvasarhelyi Radio [E1CD] - 2kW [MSVRADIO]\n100.0 v Dance FM - 200W [DANCE_FM]\n101.6 v Pro FM [E029] - 300W [PRO_FM__][101,6FM_]\n102.9 h Radio Târgu Mureș [EE07] - 10kW [Tg.Mures]\n104.9 h RR.Cultural [EE01] - 10kW [CULTURAL]\n105.6 v Radio Vocea Speranței - 300W [__RVS___][RVS105.6][105.6MHz]"
+        "description": "89.1 h Digi FM [E059] - 10kW [Digi_FM_][89,1_FM_]\n90.7 v Europa FM [E299] - 4kW [EUROPAFM][_90.7___]\n92.7 v Virgin Radio (soon Radio 21) [E05F] - 2kW [________][92.7_FM_]\n93.6 h RR.Actualități [EE00] - 10kW [RRACTUAL]\n96.0 v Marosvasarhelyi Radio [E1CD] - 2kW [MSVRADIO]\n100.0 v Dance FM - 200W [DANCE_FM]\n101.6 v Pro FM [E029] - 300W [PRO_FM__][101,6FM_]\n102.9 h Radio Târgu Mureș [EE07] - 10kW [Tg.Mures]\n104.9 h RR.Cultural [EE01] - 10kW [CULTURAL]\n105.6 v Radio Vocea Speranței - 300W [__RVS___][RVS105.6][105.6MHz]"
       },
       "id": "k4OTM"
     },
@@ -5994,7 +5994,7 @@
         ]
       },
       "properties": {
-        "description": "89.7 v Radio Nova FM - 100W (**IN PLAN**)\n90.8 v Virgin Radio [E05F] - 200W [_VIRGIN_][_90.8_FM]\n104.4 v Europa FM [E299] - 5kW [EUROPAFM][_104.4__]",
+        "description": "89.7 v Radio Nova FM - 100W (**IN PLAN**)\n90.8 v Virgin Radio (soon Radio 21) [E05F] - 200W [________][_90.8_FM]\n104.4 v Europa FM [E299] - 5kW [EUROPAFM][_104.4__]",
         "name": "Timișoara / Hotel Continental"
       },
       "id": "YzMTg"
@@ -6111,7 +6111,7 @@
       },
       "properties": {
         "name": "Tulcea / SNR",
-        "description": "89.5 v Itsy Bitsy FM [E3C8] - 3kW [_ITSY___][_BITSY__]\n90.2 v Vibe FM [E222] - 1kW [_VIBE_FM][_90.2_FM]\n91.4 v Radio Impuls - 2kW [_IMPULS_][91.4_FM_]\n93.0 v Radio Constanța - 500W [RADIOCTA]\n95.8 v Radio Delta [A00B] - 2kW [_DELTA__][95,8_FM_]\n99.4 h RR.Actualități [EE00] - 10kW [RRACTUAL]\n105.4 h RR.Cultural [EE01] - 10kW [CULTURAL]\n107.4 v Europa FM [E299] - 5kW [EUROPAFM][_107.4__]\n107.9 v Virgin Radio [E05F] - 5kW [VIRGIN_][107.9_FM]",
+        "description": "89.5 v Itsy Bitsy FM [E3C8] - 3kW [_ITSY___][_BITSY__]\n90.2 v Vibe FM [E222] - 1kW [_VIBE_FM][_90.2_FM]\n91.4 v Radio Impuls - 2kW [_IMPULS_][91.4_FM_]\n93.0 v Radio Constanța - 500W [RADIOCTA]\n95.8 v Radio Delta [A00B] - 2kW [_DELTA__][95,8_FM_]\n99.4 h RR.Actualități [EE00] - 10kW [RRACTUAL]\n105.4 h RR.Cultural [EE01] - 10kW [CULTURAL]\n107.4 v Europa FM [E299] - 5kW [EUROPAFM][_107.4__]\n107.9 v Virgin Radio (soon Radio 21) [E05F] - 5kW [________][107.9_FM]",
         "_umap_options": {
           "color": "Black",
           "iconClass": "Drop",
@@ -6417,7 +6417,7 @@
       },
       "properties": {
         "name": "Zalău / Meseș",
-        "description": "88.1 h RR.Actualități [EE00] - 10kW [RRACTUAL]\n92.5 h Radio Maria România [E1CC] - 2kW [R.MARIA]\n93.1 v Radio Trinitas [E24D] - 5kW [TRINITAS][93,1_FM_]\n94.6 h Radio Transilvania [EEEE] - 2kW [TRANSI__]\n97.7 v Virgin Radio [E05F] - 5kW [_VIRGIN_][97.7_FM_]\n101.6 h Digi FM [E059] - 10kW [Digi_FM_][101,6_FM]\n102.7 v Europa FM [E299] - 10kW [EUROPAFM][_102,7__]\n103.3 v City Radio - 200W [CITY_FM_]\n105.0 h RR.Cultural [EE01] - 10kW [CULTURAL]\n106.9 v Antena Satelor [EE09] - 2kW [ASATELOR]"
+        "description": "88.1 h RR.Actualități [EE00] - 10kW [RRACTUAL]\n92.5 h Radio Maria România [E1CC] - 2kW [R.MARIA]\n93.1 v Radio Trinitas [E24D] - 5kW [TRINITAS][93,1_FM_]\n94.6 h Radio Transilvania [EEEE] - 2kW [TRANSI__]\n97.7 v Virgin Radio (soon Radio 21) [E05F] - 5kW [________][97.7_FM_]\n101.6 h Digi FM [E059] - 10kW [Digi_FM_][101,6_FM]\n102.7 v Europa FM [E299] - 10kW [EUROPAFM][_102,7__]\n103.3 v City Radio - 200W [CITY_FM_]\n105.0 h RR.Cultural [EE01] - 10kW [CULTURAL]\n106.9 v Antena Satelor [EE09] - 2kW [ASATELOR]"
       },
       "id": "E1MjU"
     },
