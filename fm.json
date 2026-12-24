@@ -2822,7 +2822,7 @@
       },
       "properties": {
         "name": "Focșani / Sud",
-        "description": "89.4 v Radio ZU [E2AA] - 500W [RADIO_ZU][89.4_FM]\n106.6 v Radio Dada [C122] - 200W [__dada__][106,6_FM] (**SOON Ercis FM**)",
+        "description": "89.4 v Radio ZU [E2AA] - 500W [RADIO_ZU][89.4_FM]\n106.6 v Radio Dada [E111] - 200W [Ercis_FM][106,6_FM]",
         "_umap_options": {
           "color": "Black",
           "iconClass": "Drop",
