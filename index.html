@@ -282,6 +282,22 @@ hr { border: 0; border-top: 1px solid #555; margin: 10px 0; }
     .modal-overlay { width: 96%; max-height: 90vh; }
     .chart-container { height: 300px; }
 }
+
+/* ===== Tropo forecast (indice propriu, calculat din date Open-Meteo) ===== */
+#tropo-box { margin: 2px 6px 4px; text-align: center; font-size: 12px; }
+.tropo-time { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 2px 0; }
+.tropo-time button { background: #2a2b2e; color: #e8e6e3; border: 1px solid #888; border-radius: 2px; cursor: pointer; font: bold 12px monospace; padding: 0 7px; }
+.tropo-time button:hover { border-color: #ccc; }
+#tropoTime { font-weight: bold; min-width: 130px; }
+#tropoSlider { width: 92%; margin: 2px 0 4px; accent-color: #ffa51f; }
+.tropo-legend { margin: 2px auto 4px; width: 92%; }
+.tropo-legend .bar { height: 9px; border: 1px solid #555; }
+.tropo-legend .ticks { display: flex; justify-content: space-between; font-size: 10px; color: #bbb; }
+#tropoInfo { text-align: left; background: rgba(20, 21, 23, 0.75); border: 1px dashed #555; padding: 4px 6px; margin: 4px 0; line-height: 1.45; }
+#tropoInfo b.lvl { padding: 0 4px; border-radius: 2px; color: #111; }
+#tropoInfo .muted { color: #999; }
+#tropoProfile { display: none; width: 100%; height: 150px; background: #15161a; border: 1px solid #444; margin-top: 4px; }
+.tropo-note { font-size: 10px; color: #999; margin-top: 3px; line-height: 1.3; }
 </style>
 </head>
 
@@ -327,6 +343,26 @@ hr { border: 0; border-top: 1px solid #555; margin: 10px 0; }
                 </tr>
             </table>
 
+            <table class="filters">
+                <tr>
+                    <td><input type="checkbox" id="tropoChk" /><label for="tropoChk">Tropo forecast</label></td>
+                </tr>
+            </table>
+            <div id="tropo-box" style="display:none">
+                <div class="tropo-time">
+                    <button type="button" onclick="tropoStep(-1)" title="Previous">&lt;</button>
+                    <span id="tropoTime">Loading...</span>
+                    <button type="button" onclick="tropoStep(1)" title="Next">&gt;</button>
+                </div>
+                <input type="range" id="tropoSlider" min="0" max="0" value="0" />
+                <div class="tropo-legend">
+                    <div class="bar" id="tropoLegendBar"></div>
+                    <div class="ticks"><span>0</span><span>2</span><span>4</span><span>6</span><span>8</span><span>10+</span></div>
+                </div>
+                <div id="tropoInfo" class="muted">Place your receiver to see the local profile.</div>
+                <canvas id="tropoProfile"></canvas>
+                <div class="tropo-note">Own index from the vertical refractivity gradient (model data, 0.4&deg; grid). Estimate only. First load takes ~1 min, then it is cached for 1 hour.<br>Weather data: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a> (CC BY 4.0)</div>
+            </div>
             <div id="sb-status">&nbsp;</div>
         </div>
 
@@ -1748,6 +1784,382 @@ setInterval(() => {
         box.dataset.idx = idx; box.dataset.pos = pos; box.dataset.tick = tick;
     });
 }, RDS_TICK_MS);
+
+// ===== TROPO FORECAST =====
+// Indice propriu (nu e "Hepburn Tropo Index"): se calculeaza din gradientul vertical al refractivitatii N
+// (temperatura, umiditate, presiune din prognoza Open-Meteo), pe o grila peste RO + MD.
+//   dN/dh >= -40 N/km  -> normal (0)
+//   -79 ... -157       -> super-refractie (~1.3 ... 4)
+//   < -157             -> strat de "trapping" = duct (4+)
+const TROPO_LEVELS = [1000, 975, 950, 925, 900, 850];
+const TROPO_HEIGHTS = [80, 120, 180];
+const TROPO_STEP = 0.4;          // pasul grilei (grade) ~ 30-45 km
+const TROPO_CHUNK = 190;          // puncte per cerere (limita Open-Meteo: ~600 "apeluri" pe minut)
+const TROPO_LAT = [], TROPO_LON = [];
+for (let v = 43.4; v <= 48.61; v += TROPO_STEP) TROPO_LAT.push(+v.toFixed(2));
+for (let v = 20.0; v <= 30.61; v += TROPO_STEP) TROPO_LON.push(+v.toFixed(2));
+const TROPO_CACHE_KEY = 'tropoGridV2', TROPO_MAX_AGE = 60 * 60 * 1000, TROPO_MAX_H = 3000;
+const TROPO_STOPS = [[0.5, [43, 108, 255]], [1.5, [0, 183, 255]], [2.5, [0, 214, 143]], [3.5, [155, 224, 0]],
+    [4.5, [255, 224, 0]], [5.5, [255, 160, 0]], [6.5, [255, 90, 0]], [7.5, [255, 26, 26]], [8.5, [212, 0, 122]], [10, [155, 0, 212]]];
+
+let tropo = { on: false, grid: null, slots: [], slot: 0, layer: null, qth: null, qthKey: '', infoKey: '', loading: false };
+
+function tropoHourlyVars() {
+    const v = ['temperature_2m', 'relative_humidity_2m', 'surface_pressure'];
+    TROPO_HEIGHTS.forEach(h => v.push('temperature_' + h + 'm'));
+    TROPO_LEVELS.forEach(L => v.push('temperature_' + L + 'hPa', 'relative_humidity_' + L + 'hPa', 'geopotential_height_' + L + 'hPa'));
+    return v.join(',');
+}
+
+async function tropoFetch(lats, lons) {
+    const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lats.join(',') + '&longitude=' + lons.join(',') +
+        '&hourly=' + tropoHourlyVars() + '&forecast_days=3&timezone=Europe%2FBucharest';
+    const r = await fetch(url);
+    if (!r.ok) throw new Error('Open-Meteo HTTP ' + r.status);
+    const d = await r.json();
+    return Array.isArray(d) ? d : [d];
+}
+
+function dewPoint(t, rh) {
+    rh = Math.max(1, Math.min(100, rh));
+    const g = Math.log(rh / 100) + 17.67 * t / (t + 243.5);
+    return 243.5 * g / (17.67 - g);
+}
+function refractivity(t, td, p) {
+    const e = 6.112 * Math.exp(17.67 * td / (td + 243.5));
+    const tk = t + 273.15;
+    return 77.6 / tk * (p + 4810 * e / tk);
+}
+
+// Profilul vertical (inaltime deasupra solului) pentru o locatie si o ora
+function tropoProfile(loc, i) {
+    const H = loc.hourly, elev = Number(loc.elevation) || 0;
+    const t2 = H.temperature_2m[i], rh2 = H.relative_humidity_2m[i], ps = H.surface_pressure[i];
+    if (t2 == null || rh2 == null || ps == null) return null;
+    const pts = [{ h: 2, t: t2, td: dewPoint(t2, rh2), p: ps }];
+    TROPO_LEVELS.forEach(L => {
+        const z = H['geopotential_height_' + L + 'hPa'][i], t = H['temperature_' + L + 'hPa'][i], rh = H['relative_humidity_' + L + 'hPa'][i];
+        if (z == null || t == null || rh == null || L >= ps) return;
+        const h = z - elev;
+        if (h < 25) return;
+        pts.push({ h, t, td: dewPoint(t, rh), p: L });
+    });
+    pts.sort((a, b) => a.h - b.h);
+    const upper = pts.slice(1);
+    TROPO_HEIGHTS.forEach(hh => {
+        const t = (H['temperature_' + hh + 'm'] || [])[i];
+        if (t == null) return;
+        const up = upper.find(q => q.h > hh);
+        if (!up) return;
+        const f = (hh - 2) / (up.h - 2);
+        const td = Math.min(t, pts[0].td + (up.td - pts[0].td) * f);   // umiditatea: interpolata intre sol si primul nivel
+        pts.push({ h: hh, t, td, p: ps * Math.exp(-(hh - 2) / 8400) });
+    });
+    return pts.filter(q => q.h <= TROPO_MAX_H).sort((a, b) => a.h - b.h)
+        .map(q => ({ h: q.h, N: refractivity(q.t, q.td, q.p) }));
+}
+
+function tropoAnalyze(prof) {
+    if (!prof || prof.length < 2) return null;
+    let gMin = Infinity, gLayer = null, traps = [];
+    for (let j = 1; j < prof.length; j++) {
+        const a = prof[j - 1], b = prof[j], dh = b.h - a.h;
+        if (dh < 30 || a.h > 2000) continue;
+        const g = (b.N - a.N) / dh * 1000;          // N/km
+        if (g < gMin) { gMin = g; gLayer = [a.h, b.h]; }
+        if (g < -157) {
+            const last = traps[traps.length - 1];
+            if (last && Math.abs(last[1] - a.h) < 1) last[1] = b.h; else traps.push([a.h, b.h]);
+        }
+    }
+    if (!isFinite(gMin)) return null;
+    const x = -gMin;
+    let idx = x <= 40 ? 0 : (x < 157 ? (x - 40) / 117 * 4 : 4 + (x - 157) / 50);
+    idx = Math.min(12, Math.round(idx * 10) / 10);
+    return { idx, gMin, gLayer, traps };
+}
+
+function tropoNowKey() {
+    const s = new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Bucharest' });   // "2026-12-24 09:24:11"
+    return s.slice(0, 13).replace(' ', 'T') + ':00';
+}
+
+async function tropoLoadGrid() {
+    try {
+        const c = JSON.parse(localStorage.getItem(TROPO_CACHE_KEY) || 'null');
+        if (c && Date.now() - c.fetched < TROPO_MAX_AGE && c.idx && c.idx.length) return c;
+    } catch (e) {}
+    const lats = [], lons = [];
+    TROPO_LAT.forEach(la => TROPO_LON.forEach(lo => { lats.push(la); lons.push(lo); }));
+    const locs = [];
+    const parts = Math.ceil(lats.length / TROPO_CHUNK);
+    for (let k = 0; k < parts; k++) {
+        if (k > 0) {   // pauza intre transe, ca sa nu depasim limita pe minut
+            for (let s = 62; s > 0; s--) {
+                document.getElementById('tropoTime').textContent = `Loading ${k + 1}/${parts} in ${s}s...`;
+                await new Promise(r => setTimeout(r, 1000));
+            }
+        }
+        document.getElementById('tropoTime').textContent = `Loading ${k + 1}/${parts}...`;
+        const a = k * TROPO_CHUNK, b = Math.min(lats.length, a + TROPO_CHUNK);
+        locs.push(...await tropoFetch(lats.slice(a, b), lons.slice(a, b)));
+    }
+    const times = locs[0].hourly.time;
+    const idx = times.map((_, i) => locs.map(loc => {
+        const a = tropoAnalyze(tropoProfile(loc, i));
+        return a ? a.idx : null;
+    }));
+    const grid = { fetched: Date.now(), times, idx };
+    try { localStorage.setItem(TROPO_CACHE_KEY, JSON.stringify(grid)); } catch (e) {}
+    return grid;
+}
+
+function tropoBuildSlots() {
+    const g = tropo.grid, now = tropoNowKey();
+    let start = g.times.findIndex(t => t >= now);
+    if (start < 0) start = 0;
+    tropo.slots = [];
+    for (let i = start; i < g.times.length && i <= start + 48; i += 3) tropo.slots.push(i);
+    const sl = document.getElementById('tropoSlider');
+    sl.max = Math.max(0, tropo.slots.length - 1);
+    tropo.slot = Math.min(tropo.slot, tropo.slots.length - 1);
+    sl.value = tropo.slot;
+}
+
+function tropoColor(v) {
+    if (v == null || v < 0.5) return null;
+    let a = TROPO_STOPS[0], b = TROPO_STOPS[TROPO_STOPS.length - 1];
+    if (v >= b[0]) return b[1];
+    for (let k = 1; k < TROPO_STOPS.length; k++) if (v <= TROPO_STOPS[k][0]) { a = TROPO_STOPS[k - 1]; b = TROPO_STOPS[k]; break; }
+    const f = (v - a[0]) / (b[0] - a[0]);
+    return a[1].map((c, j) => Math.round(c + (b[1][j] - c) * f));
+}
+
+// Valoarea indicelui intr-un punct oarecare (interpolare biliniara pe grila)
+function tropoValueAt(lat, lng, hourIdx) {
+    const g = tropo.grid; if (!g) return null;
+    const arr = g.idx[hourIdx]; if (!arr) return null;
+    const nLon = TROPO_LON.length, nLat = TROPO_LAT.length;
+    const fy = Math.max(0, Math.min(nLat - 1, (lat - TROPO_LAT[0]) / TROPO_STEP));
+    const fx = Math.max(0, Math.min(nLon - 1, (lng - TROPO_LON[0]) / TROPO_STEP));
+    const y0 = Math.floor(fy), x0 = Math.floor(fx), y1 = Math.min(nLat - 1, y0 + 1), x1 = Math.min(nLon - 1, x0 + 1);
+    const v = (y, x) => arr[y * nLon + x];
+    const q = [v(y0, x0), v(y0, x1), v(y1, x0), v(y1, x1)];
+    if (q.some(z => z == null)) { const ok = q.filter(z => z != null); return ok.length ? ok.reduce((s, z) => s + z, 0) / ok.length : null; }
+    const dy = fy - y0, dx = fx - x0;
+    return (q[0] * (1 - dx) + q[1] * dx) * (1 - dy) + (q[2] * (1 - dx) + q[3] * dx) * dy;
+}
+
+function tropoRender() {
+    if (!tropo.grid || !tropo.slots.length) return;
+    const hourIdx = tropo.slots[tropo.slot];
+    const latMin = TROPO_LAT[0] - 0.3, latMax = TROPO_LAT[TROPO_LAT.length - 1] + 0.3;
+    const lonMin = TROPO_LON[0] - 0.3, lonMax = TROPO_LON[TROPO_LON.length - 1] + 0.3;
+    const W = 560, Hh = 380;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = Hh;
+    const ctx = cv.getContext('2d'), img = ctx.createImageData(W, Hh);
+    const merc = la => Math.log(Math.tan(Math.PI / 4 + la * Math.PI / 360));
+    const mTop = merc(latMax), mBot = merc(latMin);
+    // 1) campul de valori la rezolutia imaginii
+    let F = new Float32Array(W * Hh);
+    for (let y = 0; y < Hh; y++) {
+        const m = mTop + (mBot - mTop) * (y + 0.5) / Hh;
+        const lat = (2 * Math.atan(Math.exp(m)) - Math.PI / 2) * 180 / Math.PI;
+        for (let x = 0; x < W; x++) {
+            const lng = lonMin + (lonMax - lonMin) * (x + 0.5) / W;
+            const v = tropoValueAt(lat, lng, hourIdx);
+            F[y * W + x] = v == null ? 0 : v;
+        }
+    }
+    // 2) netezire (3 treceri de box blur) -> pete rotunjite, fara colturi de grila
+    const R = 9, T = new Float32Array(W * Hh);
+    const blur1d = (src, dst, len, stride, count, cstride) => {
+        const pre = new Float32Array(len + 1);
+        for (let k = 0; k < count; k++) {
+            const base = k * cstride;
+            for (let i = 0; i < len; i++) pre[i + 1] = pre[i] + src[base + i * stride];
+            for (let i = 0; i < len; i++) {
+                const lo = Math.max(0, i - R), hi = Math.min(len - 1, i + R);
+                dst[base + i * stride] = (pre[hi + 1] - pre[lo]) / (hi - lo + 1);
+            }
+        }
+    };
+    for (let pass = 0; pass < 3; pass++) {
+        blur1d(F, T, W, 1, Hh, W);     // orizontal (pe randuri)
+        blur1d(T, F, Hh, W, W, 1);     // vertical (pe coloane)
+    }
+    // 3) trepte nete (1, 2, 3 ... 10+) cu contur subtire intre trepte, ca pe hartile tropo clasice
+    const band = v => Math.max(0, Math.min(10, Math.floor(v)));
+    for (let y = 0; y < Hh; y++) {
+        for (let x = 0; x < W; x++) {
+            const b = band(F[y * W + x]);
+            if (b < 1) continue;
+            const col = tropoColor(b + 0.5);
+            const edge = (x + 1 < W && band(F[y * W + x + 1]) !== b) || (y + 1 < Hh && band(F[(y + 1) * W + x]) !== b) ||
+                         (x > 0 && band(F[y * W + x - 1]) < b) || (y > 0 && band(F[(y - 1) * W + x]) < b);
+            const o = (y * W + x) * 4;
+            if (edge) { img.data[o] = col[0] * 0.45; img.data[o + 1] = col[1] * 0.45; img.data[o + 2] = col[2] * 0.45; img.data[o + 3] = 200; }
+            else { img.data[o] = col[0]; img.data[o + 1] = col[1]; img.data[o + 2] = col[2]; img.data[o + 3] = 150; }
+        }
+    }
+    ctx.putImageData(img, 0, 0);
+    const url = cv.toDataURL('image/png');
+    const bounds = [[latMin, lonMin], [latMax, lonMax]];
+    if (!map.getPane('tropoPane')) { map.createPane('tropoPane'); map.getPane('tropoPane').style.zIndex = 350; map.getPane('tropoPane').style.pointerEvents = 'none'; }
+    if (tropo.layer) tropo.layer.setUrl(url);
+    else tropo.layer = L.imageOverlay(url, bounds, { pane: 'tropoPane', interactive: false }).addTo(map);
+    const t = tropo.grid.times[hourIdx];
+    const d = new Date(t.slice(0, 10) + 'T12:00:00');
+    const day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()];
+    document.getElementById('tropoTime').textContent = `${day} ${t.slice(8, 10)}.${t.slice(5, 7)} ${t.slice(11, 16)}`;
+    tropo.infoKey = '';
+    tropoUpdateInfo();
+}
+
+function tropoLevelText(v) {
+    if (v == null) return 'n/a';
+    if (v < 1) return 'Normal';
+    if (v < 2) return 'Marginal';
+    if (v < 4) return 'Super-refraction';
+    if (v < 6) return 'Ducting';
+    if (v < 8) return 'Strong ducting';
+    return 'Very strong ducting';
+}
+function tropoBadge(v) {
+    const c = tropoColor(v) || [120, 120, 120];
+    return `<b class="lvl" style="background:rgb(${c.join(',')})">${v == null ? '–' : v.toFixed(1)}</b>`;
+}
+
+// Profilul la QTH (cerere separata, la coordonatele exacte ale receptorului)
+async function tropoQthData(ll) {
+    const key = ll.lat.toFixed(2) + ',' + ll.lng.toFixed(2);
+    if (tropo.qth && tropo.qthKey === key && Date.now() - tropo.qth.fetched < TROPO_MAX_AGE) return tropo.qth;
+    const locs = await tropoFetch([ll.lat.toFixed(3)], [ll.lng.toFixed(3)]);
+    tropo.qth = { fetched: Date.now(), loc: locs[0] };
+    tropo.qthKey = key;
+    return tropo.qth;
+}
+
+async function tropoUpdateInfo() {
+    if (!tropo.on || !tropo.grid || !tropo.slots.length) return;
+    const hourIdx = tropo.slots[tropo.slot];
+    const rx = receiverMarker ? receiverMarker.getLatLng() : null;
+    const key = [hourIdx, rx ? rx.lat.toFixed(4) + ',' + rx.lng.toFixed(4) : '-', currentTxCoords ? currentTxCoords.lat + ',' + currentTxCoords.lng : '-'].join('|');
+    if (key === tropo.infoKey) return;
+    tropo.infoKey = key;
+    const info = document.getElementById('tropoInfo'), cv = document.getElementById('tropoProfile');
+    if (!rx) { info.className = 'muted'; info.innerHTML = 'Place your receiver to see the local profile.'; cv.style.display = 'none'; return; }
+    info.className = '';
+    let html = '';
+    let a = null, prof = null;
+    try {
+        const q = await tropoQthData(rx);
+        const t = tropo.grid.times[hourIdx];
+        const qi = q.loc.hourly.time.indexOf(t);
+        prof = qi >= 0 ? tropoProfile(q.loc, qi) : null;
+        a = tropoAnalyze(prof);
+    } catch (e) { console.error(e); }
+    if (key !== tropo.infoKey) return;     // s-a schimbat ceva intre timp
+    if (a) {
+        html += `<b>At QTH:</b> ${tropoBadge(a.idx)} ${tropoLevelText(a.idx)}<br>`;
+        html += `<span class="muted">Strongest gradient: ${Math.round(a.gMin)} N/km at ${Math.round(a.gLayer[0])}–${Math.round(a.gLayer[1])} m AGL</span>`;
+        if (a.traps.length) html += `<br><span class="muted">Trapping layer: ${a.traps.map(l => Math.round(l[0]) + '–' + Math.round(l[1]) + ' m').join(', ')}</span>`;
+    } else {
+        html += '<b>At QTH:</b> <span class="muted">no data</span>';
+    }
+    if (currentTxCoords) {
+        const n = 40, vals = [];
+        for (let k = 0; k <= n; k++) {
+            const f = k / n;
+            const v = tropoValueAt(rx.lat + (currentTxCoords.lat - rx.lat) * f, rx.lng + (currentTxCoords.lng - rx.lng) * f, hourIdx);
+            if (v != null) vals.push(v);
+        }
+        if (vals.length) {
+            const avg = vals.reduce((s, v) => s + v, 0) / vals.length, mn = Math.min(...vals);
+            const share = Math.round(100 * vals.filter(v => v >= 2).length / vals.length);
+            const km = Math.round(map.distance(rx, currentTxCoords) / 1000);
+            html += `<hr style="margin:4px 0"><b>Path (${km} km):</b> avg ${tropoBadge(avg)} min ${tropoBadge(mn)}<br>` +
+                `<span class="muted">${share}% of the path with enhanced conditions (&ge; 2)</span>`;
+        }
+    }
+    info.innerHTML = html;
+    tropoDrawProfile(prof, a);
+}
+
+// Grafic M (refractivitate modificata) vs inaltime: unde M scade cu inaltimea = duct
+function tropoDrawProfile(prof, a) {
+    const cv = document.getElementById('tropoProfile');
+    if (!prof || prof.length < 2) { cv.style.display = 'none'; return; }
+    cv.style.display = 'block';
+    const W = cv.clientWidth, H = cv.clientHeight, dpr = window.devicePixelRatio || 1;
+    cv.width = W * dpr; cv.height = H * dpr;
+    const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+    const pts = prof.filter(p => p.h <= 2000).map(p => ({ h: p.h, M: p.N + 157 * p.h / 1000 }));
+    if (pts.length < 2) return;
+    const padL = 38, padR = 8, padT = 8, padB = 18;
+    let lo = Math.min(...pts.map(p => p.M)), hi = Math.max(...pts.map(p => p.M));
+    const span = Math.max(20, hi - lo); lo -= span * 0.1; hi += span * 0.1;
+    const X = m => padL + (W - padL - padR) * (m - lo) / (hi - lo);
+    const Y = h => H - padB - (H - padT - padB) * h / 2000;
+    c.font = '10px "DejaVu Sans", Verdana, sans-serif'; c.fillStyle = '#aaa'; c.strokeStyle = 'rgba(255,255,255,.12)';
+    [0, 500, 1000, 1500, 2000].forEach(h => { c.beginPath(); c.moveTo(padL, Y(h)); c.lineTo(W - padR, Y(h)); c.stroke(); c.textAlign = 'right'; c.fillText(h + 'm', padL - 3, Y(h) + 3); });
+    c.textAlign = 'center'; c.fillText('M units', (padL + W - padR) / 2, H - 4);
+    (a ? a.traps : []).forEach(l => { c.fillStyle = 'rgba(255,140,0,.25)'; c.fillRect(padL, Y(Math.min(2000, l[1])), W - padL - padR, Y(l[0]) - Y(Math.min(2000, l[1]))); });
+    c.strokeStyle = '#4aa3ff'; c.lineWidth = 2; c.beginPath();
+    pts.forEach((p, k) => k ? c.lineTo(X(p.M), Y(p.h)) : c.moveTo(X(p.M), Y(p.h)));
+    c.stroke();
+    c.fillStyle = '#fff'; pts.forEach(p => { c.beginPath(); c.arc(X(p.M), Y(p.h), 2, 0, 7); c.fill(); });
+}
+
+async function tropoEnable(on) {
+    tropo.on = on;
+    try { localStorage.setItem('opt_tropoChk', on ? '1' : '0'); } catch (e) {}
+    document.getElementById('tropo-box').style.display = on ? 'block' : 'none';
+    const attr = 'Tropo: weather data <a href="https://open-meteo.com/" target="_blank">Open-Meteo.com</a>';
+    if (!on) {
+        if (tropo.layer) { map.removeLayer(tropo.layer); tropo.layer = null; }
+        if (map.attributionControl) map.attributionControl.removeAttribution(attr);
+        return;
+    }
+    if (map.attributionControl) map.attributionControl.addAttribution(attr);
+    if (tropo.loading) return;
+    tropo.loading = true;
+    document.getElementById('tropoTime').textContent = 'Loading...';
+    try {
+        if (!tropo.grid || Date.now() - tropo.grid.fetched > TROPO_MAX_AGE) tropo.grid = await tropoLoadGrid();
+        if (!tropo.on) return;
+        tropoBuildSlots();
+        tropoRender();
+    } catch (e) {
+        console.error(e);
+        document.getElementById('tropoTime').textContent = 'Error';
+        document.getElementById('tropoInfo').innerHTML = 'Could not load the forecast (Open-Meteo). Try again later.';
+    } finally { tropo.loading = false; }
+}
+
+window.tropoStep = function(d) {
+    if (!tropo.slots.length) return;
+    tropo.slot = Math.max(0, Math.min(tropo.slots.length - 1, tropo.slot + d));
+    document.getElementById('tropoSlider').value = tropo.slot;
+    tropoRender();
+};
+
+(function initTropo() {
+    const chk = document.getElementById('tropoChk');
+    const bar = document.getElementById('tropoLegendBar');
+    const stops = [];
+    for (let b = 0; b <= 9; b++) {   // trepte: 0 (normal, transparent), 1 ... 9, 10+
+        const col = b < 1 ? null : tropoColor(b + 0.5), c = col ? `rgb(${col.join(',')})` : 'rgba(0,0,0,0)';
+        stops.push(c + ' ' + (b * 10) + '%', c + ' ' + ((b + 1) * 10) + '%');
+    }
+    bar.style.background = 'linear-gradient(to right,' + stops.join(',') + ')';
+    document.getElementById('tropoSlider').addEventListener('input', e => { tropo.slot = Number(e.target.value); tropoRender(); });
+    chk.addEventListener('change', () => tropoEnable(chk.checked));
+    try { if (localStorage.getItem('opt_tropoChk') === '1') { chk.checked = true; tropoEnable(true); } } catch (e) {}
+    // receptorul / traseul se pot schimba din mai multe locuri: verificam periodic
+    setInterval(() => { if (tropo.on) tropoUpdateInfo(); }, 1000);
+    window.addEventListener('resize', () => { tropo.infoKey = ''; });
+})();
 
 function stepFreq(delta) {
     document.getElementById("searchInput").value = "";
